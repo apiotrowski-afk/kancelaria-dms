@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a2332">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0b1120;--card:rgba(255,255,255,.05);--pri:#0b1120;--acc:#3b82f6;--red:#ef4444;--grn:#22c55e;--orn:#f59e0b;--mut:#64748b;--vio:#8b5cf6;--teal:#14b8a6;--text:#e2e8f0;--text2:#94a3b8;--brd:rgba(255,255,255,.08);--r:14px;--sh:0 4px 30px rgba(0,0,0,.3);--glass:rgba(255,255,255,.04);--blur:blur(20px);--glow:0 0 40px rgba(59,130,246,.08);}
+*{-webkit-tap-highlight-color:transparent;box-sizing:border-box;}
+body{background:var(--bg);font-family:'DM Sans',system-ui,sans-serif;font-size:13px;margin:0;padding:0;color:var(--text);overscroll-behavior-y:contain;min-height:100vh;position:relative;}
+.splash{position:fixed;inset:0;background:radial-gradient(ellipse at 30% 50%,rgba(59,130,246,.12),transparent 60%),var(--pri);z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .5s,visibility .5s;}.splash.hide{opacity:0;visibility:hidden;pointer-events:none;}.splash-icon{font-size:3rem;animation:sp-pulse 1.5s ease-in-out infinite;}@keyframes sp-pulse{0%,100%{transform:scale(1);opacity:.8}50%{transform:scale(1.1);opacity:1}}.splash-bar{width:120px;height:3px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;}.splash-bar i{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--acc),var(--vio));border-radius:3px;animation:sb 1.6s ease-out forwards;box-shadow:0 0 12px var(--acc);}@keyframes sb{to{width:100%}}
+.toast-c{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:5px;pointer-events:none;max-width:90vw;}.toast-m{background:var(--pri);color:#fff;padding:7px 14px;border-radius:6px;font-size:.78rem;font-weight:500;box-shadow:0 4px 12px rgba(0,0,0,.2);animation:ti .25s;pointer-events:auto;}.toast-m.success{background:var(--grn);}.toast-m.error{background:var(--red);}.toast-m.warning{background:var(--orn);}.toast-m.out{animation:to .2s forwards;}@keyframes ti{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}@keyframes to{to{opacity:0;transform:translateY(-10px)}}
+
+/* HEADER */
+.app-h{background:linear-gradient(135deg,rgba(11,17,32,.92),rgba(30,45,70,.92));backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid var(--brd);position:relative;z-index:10;}.app-h h2{margin:0;font-size:.95rem;font-weight:700;color:#fff;letter-spacing:-.3px;}.app-h .btn{font-size:.68rem;}
+.vp{animation:fi .2s;}@keyframes fi{from{opacity:0}to{opacity:1}}
+
+/* ═══ SIDEBAR LAYOUT ═══ */
+.app-layout{display:flex;height:calc(100vh - 42px);}
+.sidebar{width:190px;background:rgba(11,17,32,.6);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);overflow-y:auto;padding:6px 0;flex-shrink:0;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent;border-right:1px solid var(--brd);}
+.sidebar-item{display:flex;align-items:center;gap:8px;padding:8px 14px;color:rgba(255,255,255,.6);font-size:.78rem;font-weight:500;cursor:pointer;border-left:3px solid transparent;transition:all .15s;white-space:nowrap;}
+.sidebar-item:hover{background:rgba(59,130,246,.08);color:#fff;}
+.sidebar-item.active{color:#fff;background:linear-gradient(90deg,rgba(59,130,246,.18),rgba(139,92,246,.08));border-left-color:var(--acc);font-weight:700;box-shadow:inset 2px 0 0 var(--acc);}
+.sidebar-item .si-icon{font-size:.9rem;width:20px;text-align:center;flex-shrink:0;}
+.sidebar-sep{padding:12px 14px 4px;font-size:.62rem;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,.35);font-weight:700;border-top:2px solid rgba(255,255,255,.08);margin-top:4px;}
+.main-content{flex:1;overflow-y:auto;padding:0 10px 10px;background:var(--bg);}
+@media(max-width:768px){.sidebar{display:none;}.app-layout{height:calc(100vh - 42px - 52px);}.main-content{padding:0 6px 6px;}}
+
+/* STATS */
+.sc{background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border-radius:var(--r);padding:12px 10px;border:1px solid var(--brd);text-align:center;transition:transform .18s,border-color .18s,box-shadow .18s;}.sc:hover{transform:translateY(-2px);border-color:rgba(59,130,246,.3);box-shadow:var(--glow);}.sc .sv{font-size:1.4rem;font-weight:800;}.sc .sl{font-size:.72rem;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-top:1px;}
+.tbox{background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);padding:14px;border-radius:var(--r);border:1px solid var(--brd);margin-top:6px;overflow-x:auto;}
+.chart-box{background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border-radius:var(--r);padding:14px;border:1px solid var(--brd);min-height:130px;max-height:180px;}
+.bar-chart{display:flex;align-items:flex-end;gap:4px;height:90px;}.bar-w{flex:1;display:flex;flex-direction:column;align-items:center;}.bar{width:100%;border-radius:3px 3px 0 0;min-height:2px;transition:height .4s;}.bar-l{font-size:.66rem;color:var(--text2);margin-top:2px;text-align:center;}.bar-v{font-size:.62rem;font-weight:700;margin-bottom:1px;}
+.wl-bar{display:flex;align-items:center;gap:4px;margin-bottom:3px;}.wl-name{min-width:60px;font-size:.66rem;font-weight:600;text-align:right;}.wl-fill{height:14px;border-radius:3px;display:flex;align-items:center;padding-left:4px;font-size:.6rem;color:#fff;font-weight:700;min-width:12px;transition:width .4s;}
+
+/* ═══ TASK TABLE ═══ */
+.t-tbl{width:100%;border-collapse:collapse;font-size:1rem;font-variant-numeric:tabular-nums;}
+.t-tbl th{font-size:.88rem;color:var(--text2);font-weight:600;padding:10px 8px;text-align:left;border-bottom:1px solid var(--brd);text-transform:uppercase;letter-spacing:.3px;background:rgba(255,255,255,.02);}
+.t-tbl td{padding:10px 8px;border-bottom:1px solid var(--brd);vertical-align:middle;font-size:.96rem;}
+.t-tbl tr{cursor:pointer;transition:background .12s;}
+.t-tbl tr:hover{background:rgba(59,130,246,.06);}
+.t-tbl tr.t-over{background:rgba(239,68,68,.06);}.t-tbl tr.t-over:hover{background:rgba(239,68,68,.12);}
+.t-tbl tr.t-today{background:rgba(245,158,11,.06);}.t-tbl tr.t-today:hover{background:rgba(245,158,11,.12);}
+.t-tbl tr.t-done{opacity:.35;}.t-tbl tr.t-done:hover{opacity:.55;}
+.t-tbl .dl{font-size:1rem;font-weight:700;}.t-tbl select{font-size:.82rem!important;}.t-tbl input{font-size:.82rem!important;}
+
+/* ═══ TASK LIST (compact single-line) ═══ */
+.task-list{background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border-radius:0 0 var(--r) var(--r);border:1px solid var(--brd);border-top:none;}
+.tsk-row{display:flex;align-items:center;justify-content:space-between;padding:14px 14px;border-bottom:1px solid var(--brd);cursor:pointer;transition:background .15s,transform .12s;gap:10px;}
+.tsk-row:last-child{border-bottom:none;}
+.tsk-row:hover{background:rgba(59,130,246,.06);}
+.tsk-row.t-over{background:rgba(239,68,68,.06);}.tsk-row.t-over:hover{background:rgba(239,68,68,.12);}
+.tsk-row.t-today{background:rgba(245,158,11,.06);}.tsk-row.t-today:hover{background:rgba(245,158,11,.12);}
+.tsk-row.t-done{opacity:.4;}
+.tsk-main{flex:1;min-width:0;display:flex;align-items:center;gap:6px;}
+.tsk-title{font-size:1.1rem;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.2px;}
+.tsk-meta{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+
+/* ═══ TASK CARD (austere) ═══ */
+.tc{background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--brd);border-radius:var(--r);padding:11px 13px;margin-bottom:6px;cursor:pointer;transition:all .15s;border-left:3px solid var(--mut);}.tc:hover{border-color:rgba(59,130,246,.4);box-shadow:var(--sh);transform:translateY(-1px);}
+.tc.p-high{border-left-color:var(--red);}.tc.p-low{border-left-color:#cbd5e1;}.tc.p-mid{border-left-color:var(--acc);}
+.tc.done{opacity:.35;}
+
+/* AVATAR */
+.ava{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-weight:800;color:#fff;flex-shrink:0;line-height:1;vertical-align:middle;}
+
+/* BADGES */
+.dl{font-size:.88rem;font-weight:700;padding:2px 7px;border-radius:4px;}
+.dl-over{background:rgba(239,68,68,.15);color:#fca5a5;box-shadow:0 0 0 1px rgba(239,68,68,.25);}.dl-today{background:rgba(245,158,11,.15);color:#fcd34d;box-shadow:0 0 0 1px rgba(245,158,11,.25);}.dl-soon{background:rgba(34,197,94,.12);color:#86efac;box-shadow:0 0 0 1px rgba(34,197,94,.2);}.dl-far{color:var(--text2);}
+.chip{display:inline-flex;align-items:center;gap:2px;padding:1px 5px;border-radius:4px;font-size:.7rem;font-weight:600;}
+.chip-case{background:rgba(99,102,241,.15);color:#a5b4fc;}.chip-cat{background:rgba(148,163,184,.12);color:#cbd5e1;}.chip-hr{background:rgba(245,158,11,.15);color:#fcd34d;}
+.conf-dot{width:6px;height:6px;border-radius:50%;display:inline-block;}
+.sub-item{display:flex;align-items:center;gap:6px;padding:3px 0;font-size:.76rem;}.sub-item input[type=checkbox]{margin:0;}
+
+/* VIEW TOGGLE */
+.view-tog{display:inline-flex;border:1px solid var(--brd);border-radius:10px;overflow:hidden;background:var(--glass);backdrop-filter:var(--blur);}.view-tog button{background:none;border:none;padding:6px 12px;font-size:.68rem;font-weight:600;color:var(--text2);cursor:pointer;transition:all .15s;}.view-tog button:hover{color:var(--text);}.view-tog button.active{background:linear-gradient(135deg,var(--acc),var(--vio));color:#fff;box-shadow:0 0 12px rgba(59,130,246,.4);}
+
+/* ═══ KANBAN ═══ */
+.kb{display:flex;gap:8px;overflow-x:auto;padding:6px 0;min-height:360px;-webkit-overflow-scrolling:touch;}.kc{background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border-radius:var(--r);min-width:240px;flex:1 0 240px;display:flex;flex-direction:column;border:1px solid var(--brd);}.kch{padding:10px 12px;font-weight:700;font-size:.72rem;border-bottom:1px solid var(--brd);display:flex;justify-content:space-between;align-items:center;letter-spacing:.3px;text-transform:uppercase;color:var(--text2);}.kcs{padding:5px;flex:1;overflow-y:auto;min-height:40px;}.kcard{background:rgba(255,255,255,.04);border:1px solid var(--brd);border-radius:8px;padding:9px;margin-bottom:5px;cursor:grab;border-left:3px solid var(--mut);transition:all .15s;font-size:.72rem;}.kcard:hover{background:rgba(255,255,255,.07);border-color:rgba(59,130,246,.3);}.kcard:active{transform:scale(.97);}
+.dz{min-height:40px;border:2px dashed transparent;border-radius:6px;transition:border .15s;}.dz.dov{border-color:var(--acc);background:rgba(59,108,231,.03);}
+
+/* TABS */
+.main-tabs .nav-link{font-weight:600;color:var(--text2);font-size:.7rem;padding:6px 10px;border-radius:var(--r) var(--r) 0 0;}.main-tabs .nav-link.active{color:#fff;background:var(--glass);border-color:var(--brd) var(--brd) transparent;backdrop-filter:var(--blur);}
+.bnav{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(11,17,32,.85);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border-top:1px solid var(--brd);z-index:1050;padding-bottom:env(safe-area-inset-bottom);}.bnav-in{display:flex;justify-content:space-around;padding:2px 0 3px;}.bnav-i{flex:1;display:flex;flex-direction:column;align-items:center;padding:4px 2px 2px;cursor:pointer;color:var(--mut);font-size:.48rem;font-weight:600;border:none;background:none;}.bnav-i.active{color:var(--acc);}.bnav-i .bi{font-size:1rem;line-height:1;}
+.fab{display:none;position:fixed;right:14px;bottom:62px;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--vio));color:#fff;border:none;font-size:1.5rem;box-shadow:0 6px 24px rgba(59,130,246,.45),0 0 0 1px rgba(255,255,255,.1) inset;z-index:1040;cursor:pointer;align-items:center;justify-content:center;transition:transform .15s;}.fab:hover{transform:scale(1.05);}.fab:active{transform:scale(.9);}
+.modal-content{border-radius:var(--r);border:1px solid var(--brd);box-shadow:0 20px 60px rgba(0,0,0,.5);background:rgba(11,17,32,.92);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);color:var(--text);}.modal-content .modal-body{color:var(--text);}.modal-backdrop.show{opacity:.7;}
+.log-item{font-size:.7rem;padding:5px 0;border-bottom:1px solid var(--brd);}.log-time{color:#aaa;font-size:.6rem;}
+.case-row{background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--brd);border-radius:var(--r);padding:10px 14px;margin-bottom:5px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:.15s;border-left:3px solid var(--acc);}.case-row:hover{border-color:rgba(59,130,246,.5);transform:translateX(2px);}
+.tl-row{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--brd);font-size:.7rem;}
+.lv-tab{padding:6px 12px;font-size:.72rem;font-weight:600;border:none;background:none;color:var(--text2);border-bottom:2px solid transparent;cursor:pointer;transition:color .15s;}.lv-tab:hover{color:var(--text);}.lv-tab.active{color:var(--acc);border-bottom-color:var(--acc);}
+.kpi-card{background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--brd);border-radius:8px;padding:8px 6px;text-align:center;}.kpi-card .kv{font-size:1rem;font-weight:800;}.kpi-card .kl{font-size:.68rem;color:var(--text2);text-transform:uppercase;}
+.mail-acc{cursor:pointer;padding:7px 10px;border-bottom:1px solid var(--brd);transition:background .15s;}.mail-acc:hover{background:rgba(59,130,246,.06);}.mail-body{display:none;padding:8px 12px;background:rgba(59,130,246,.04);border-radius:6px;margin:3px 0 6px;font-size:.7rem;white-space:pre-wrap;max-height:250px;overflow-y:auto;border-left:2px solid var(--acc);}
+.hr-tbl{width:100%;border-collapse:collapse;font-size:.72rem;}.hr-tbl th{background:rgba(255,255,255,.03);padding:8px 10px;text-align:left;font-weight:700;font-size:.64rem;color:var(--text2);text-transform:uppercase;border-bottom:1px solid var(--brd);}.hr-tbl td{padding:6px 10px;border-bottom:1px solid var(--brd);}.hr-tbl tr:hover{background:rgba(59,130,246,.06);}.hr-tbl tr.urgent{background:rgba(239,68,68,.08);}.hr-tbl tr.soon{background:rgba(245,158,11,.08);}
+.ai-chat{position:fixed;bottom:62px;right:14px;width:340px;max-height:480px;background:rgba(11,17,32,.92);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border-radius:var(--r);border:1px solid var(--brd);box-shadow:0 20px 60px rgba(0,0,0,.5),var(--glow);z-index:1060;display:none;flex-direction:column;}.ai-chat.open{display:flex;}.ai-hd{background:linear-gradient(135deg,rgba(59,130,246,.2),rgba(139,92,246,.15));color:#fff;padding:10px 14px;border-radius:var(--r) var(--r) 0 0;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:.85rem;border-bottom:1px solid var(--brd);}.ai-msgs{flex:1;overflow-y:auto;padding:8px;max-height:320px;}.ai-msg{margin-bottom:6px;font-size:.74rem;}.ai-msg.user{text-align:right;}.ai-msg.user .ai-bub{background:linear-gradient(135deg,var(--acc),var(--vio));color:#fff;display:inline-block;padding:7px 11px;border-radius:12px 12px 2px 12px;max-width:85%;text-align:left;box-shadow:0 2px 8px rgba(59,130,246,.3);}.ai-msg.bot .ai-bub{background:rgba(255,255,255,.06);color:var(--text);display:inline-block;padding:7px 11px;border-radius:12px 12px 12px 2px;max-width:85%;text-align:left;border:1px solid var(--brd);}.ai-inp{display:flex;gap:3px;padding:6px;border-top:1px solid var(--brd);}
+@media(max-width:768px){body{padding-bottom:54px;}.desktop-only{display:none!important;}.bnav{display:block;}.fab{display:flex;}.main-tabs{display:none!important;}.kc{min-width:72vw;}.modal-dialog{margin:5px;}.ai-chat{width:calc(100vw - 16px);right:8px;bottom:56px;}}
+@media(min-width:769px){body{padding:8px;}.mobile-only{display:none!important;}}
+#lvStatus option{background:var(--card);color:var(--text);}
+
+/* ═══ v13 INJECT — forms + scrollbar + canvas ═══ */
+.form-control,.form-select{background:rgba(255,255,255,.04)!important;border:1px solid var(--brd)!important;color:var(--text)!important;transition:border-color .15s,box-shadow .15s;}
+.form-control:focus,.form-select:focus{background:rgba(255,255,255,.07)!important;border-color:var(--acc)!important;box-shadow:0 0 0 3px rgba(59,130,246,.15)!important;color:var(--text)!important;}
+.form-control::placeholder{color:var(--text2)!important;opacity:.6;}
+.form-select option{background:#0b1120;color:var(--text);}
+#lvStatus option{background:#0b1120;color:var(--text);}
+.btn-secondary{background:rgba(255,255,255,.06)!important;border:1px solid var(--brd)!important;color:var(--text)!important;}
+.btn-secondary:hover{background:rgba(255,255,255,.1)!important;}
+.btn-outline-secondary{color:var(--text2)!important;border-color:var(--brd)!important;background:transparent!important;}
+.btn-outline-secondary:hover{background:rgba(255,255,255,.06)!important;color:var(--text)!important;border-color:rgba(255,255,255,.2)!important;}
+.btn-outline-danger{color:#fca5a5!important;border-color:rgba(239,68,68,.3)!important;}
+.btn-outline-danger:hover{background:rgba(239,68,68,.15)!important;color:#fca5a5!important;}
+.btn-outline-success{color:#86efac!important;border-color:rgba(34,197,94,.3)!important;}
+.btn-outline-success:hover{background:rgba(34,197,94,.15)!important;color:#86efac!important;}
+.btn-close-white{filter:invert(1);opacity:.7;}
+.btn-close-white:hover{opacity:1;}
+.modal-header{border-bottom:1px solid var(--brd)!important;}
+.modal-footer{border-top:1px solid var(--brd)!important;}
+/* Scrollbar */
+*::-webkit-scrollbar{width:6px;height:6px;}
+*::-webkit-scrollbar-track{background:transparent;}
+*::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:3px;}
+*::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.2);}
+/* Canvas bg */
+#bgCanvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.4;}
+.app-h,.app-layout{position:relative;z-index:1;}
+/* Dropdown options safety */
+select option,select optgroup{background:#0b1120!important;color:var(--text)!important;}
+/* Text color overrides for dark theme */
+.text-muted{color:var(--text2)!important;}
+/* Links in modals */
+a{color:var(--acc);}
+a:hover{color:#60a5fa;}
+/* Override bootstrap card backgrounds that might peek */
+.card{background:var(--glass)!important;border-color:var(--brd)!important;color:var(--text)!important;}
+/* SweetAlert dark */
+.swal2-popup{background:rgba(11,17,32,.95)!important;color:var(--text)!important;border:1px solid var(--brd)!important;}
+.swal2-title,.swal2-html-container{color:var(--text)!important;}
+
+</style>
+</head>
+<body>
+<canvas id="bgCanvas"></canvas>
+<div class="splash" id="splash"><div class="splash-icon">⚖️</div><div style="color:rgba(255,255,255,.6);font-size:.85rem;font-weight:600;">Kancelaria</div><div class="splash-bar"><i></i></div></div>
+<div class="toast-c" id="toasts"></div>
+<div id="ptr" style="text-align:center;padding:0;font-size:.75rem;color:var(--acc);overflow:hidden;max-height:0;transition:max-height .2s;">↓ Pociągnij, aby odświeżyć</div>
+<div class="app-h"><h2>⚖️ Kancelaria</h2><div class="d-flex align-items-center gap-2"><button class="btn btn-sm btn-light desktop-only" style="border-radius:6px;" data-bs-toggle="modal" data-bs-target="#addM">+ Zadanie</button><button class="btn btn-sm btn-light desktop-only" style="border-radius:6px;" onclick="openTicketM()">🎫</button><button class="btn btn-sm btn-light" style="border-radius:6px;" onclick="toggleAI()">🤖</button><button class="btn btn-sm btn-outline-light" onclick="reload()" style="border-radius:6px;font-size:.68rem;">↻</button></div></div>
+<div class="app-layout">
+<nav class="sidebar desktop-only" id="sideNav">
+<div class="sidebar-sep">Główne</div>
+<div class="sidebar-item active" onclick="go('dash')"><span class="si-icon">📊</span>Start</div>
+<div class="sidebar-item" onclick="go('task')"><span class="si-icon">📋</span>Zadania</div>
+<div class="sidebar-item" onclick="go('hear')"><span class="si-icon">🏛️</span>Rozprawy</div>
+<div class="sidebar-item" onclick="go('cal')"><span class="si-icon">📅</span>Kalendarz</div>
+<div class="sidebar-sep">Klienci</div>
+<div class="sidebar-item" onclick="go('crm')"><span class="si-icon">🎯</span>CRM / Leady</div>
+<div class="sidebar-item" onclick="go('cases')"><span class="si-icon">⚖️</span>Sprawy</div>
+<div class="sidebar-item" onclick="go('dict')"><span class="si-icon">📚</span>Słowniki</div>
+<div class="sidebar-sep">Poczta</div>
+<div class="sidebar-item" onclick="go('poczta')"><span class="si-icon">📬</span>Analiza poczty</div>
+<div class="sidebar-item" onclick="go('nadawcza')"><span class="si-icon">📮</span>Nadawcza</div>
+<div class="sidebar-sep">Inne</div>
+<div class="sidebar-item" onclick="go('tickets')"><span class="si-icon">🎫</span>Tickety</div>
+<div class="sidebar-item" onclick="go('notes')"><span class="si-icon">📝</span>Notatki</div>
+<div class="sidebar-item" onclick="go('log')"><span class="si-icon">📜</span>Log</div>
+</nav>
+<div class="main-content">
+
+<!-- DASHBOARD --><div id="vDash" class="vp"><div class="row g-2 mt-1"><div class="col-4 col-md-2"><div class="sc"><div class="sv" style="color:var(--red)" id="s0">—</div><div class="sl">Zadania</div></div></div><div class="col-4 col-md-2"><div class="sc"><div class="sv" style="color:var(--orn)" id="s1">—</div><div class="sl">Dziś</div></div></div><div class="col-4 col-md-2"><div class="sc"><div class="sv" style="color:var(--red)" id="s2">—</div><div class="sl">Spóźnione</div></div></div><div class="col-4 col-md-2"><div class="sc"><div class="sv" style="color:var(--teal)" id="s6">—</div><div class="sl">Leady</div></div></div><div class="col-4 col-md-2"><div class="sc"><div class="sv" style="color:var(--pri)" id="s9">—</div><div class="sl">Sprawy</div></div></div><div class="col-4 col-md-2"><div class="sc"><div class="sv" style="color:var(--grn)" id="s8">—</div><div class="sl">Konwersja</div></div></div></div><div class="row g-2 mt-1"><div class="col-md-4"><div class="chart-box"><div style="font-size:.72rem;font-weight:700;color:var(--text2)">Status</div><div style="height:100px"><canvas id="chS"></canvas></div></canvas></div></div><div class="col-md-4"><div class="chart-box"><div style="font-size:.72rem;font-weight:700;color:var(--text2)">CRM</div><div style="height:100px"><canvas id="chCRM"></canvas></div></canvas></div></div><div class="col-md-4"><div class="chart-box"><div style="font-size:.72rem;font-weight:700;color:var(--text2)">Obciążenie zadaniami</div><div id="wlBox"></div></div></div></div><div class="row g-2 mt-1"><div class="col-md-6"><div class="tbox"><div style="font-size:.74rem;font-weight:700;color:var(--text2);margin-bottom:4px">Najbliższe</div><div id="upArea"></div></div></div><div class="col-md-6"><div class="tbox"><div id="csAnalBox"><div style="font-size:.72rem;color:var(--mut);text-align:center;padding:10px">⏳ Ładuję analitykę spraw...</div></div></div></div></div></div>
+
+<!-- TASKS (3 views: cards, table, kanban) --><div id="vTask" class="vp" style="display:none"><div class="d-flex align-items-center gap-2 mt-2 mb-2 flex-wrap"><input type="text" class="form-control form-control-sm" style="max-width:160px;border-radius:6px;" id="sI" placeholder="Szukaj..."><select class="form-select form-select-sm" style="max-width:80px;border-radius:6px;" id="fK"><option value="">Kat.</option><option value="p">Proc.</option><option value="n">Niepr.</option><option value="o">Oczek.</option><option value="r">Rozpr.</option></select><select class="form-select form-select-sm" style="max-width:70px;border-radius:6px;" id="fP"><option value="">Pri.</option><option value="wysoki">!</option></select><select class="form-select form-select-sm" style="max-width:120px;border-radius:6px;" id="fO"><option value="">Wszyscy</option></select><div class="view-tog ms-auto"><button id="vtCards" class="active" onclick="setTView('cards')">Karty</button><button id="vtTable" onclick="setTView('table')">Tabela</button><button id="vtKanban" onclick="setTView('kanban')">Kanban</button><button id="vtRozpr" onclick="setTView('rozpr')">Rozprawy</button></div></div><div id="mC"></div><div id="mTbl" style="display:none;overflow-x:auto;"></div><div id="mKb" style="display:none;"></div><div id="mRozpr" style="display:none;overflow-x:auto;"></div></div>
+
+<!-- HEARINGS --><div id="vHear" class="vp" style="display:none"><div class="d-flex align-items-center gap-2 mt-2 mb-2"><select class="form-select form-select-sm" style="max-width:120px;border-radius:6px;" id="hrP"><option value="">Prawnik</option></select><select class="form-select form-select-sm" style="max-width:90px;border-radius:6px;" id="hrM"><option value="">Miesiąc</option><option value="1">Sty</option><option value="2">Lut</option><option value="3">Mar</option><option value="4">Kwi</option><option value="5">Maj</option><option value="6">Cze</option><option value="7">Lip</option><option value="8">Sie</option><option value="9">Wrz</option><option value="10">Paź</option><option value="11">Lis</option><option value="12">Gru</option></select></div><div id="hrArea" style="overflow-x:auto;"></div></div>
+
+<!-- CALENDAR --><div id="vCal" class="vp" style="display:none"><div class="d-flex align-items-center gap-2 mt-2 mb-2"><button class="btn btn-outline-secondary btn-sm" onclick="calN(-1)">◀</button><b id="calT" style="min-width:120px;text-align:center;font-size:.85rem"></b><button class="btn btn-outline-secondary btn-sm" onclick="calN(1)">▶</button><button class="btn btn-sm" style="background:var(--acc);color:#fff;border-radius:6px;font-size:.68rem;" onclick="calNow()">Dziś</button></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--brd);border-radius:var(--r);overflow:hidden;" id="calG"></div></div>
+
+<!-- CRM --><div id="vCrm" class="vp" style="display:none"><div class="d-flex align-items-center gap-2 mt-2 mb-2 flex-wrap"><input type="text" class="form-control form-control-sm" style="max-width:140px;border-radius:6px;" id="crmSrch" placeholder="Szukaj..."><select class="form-select form-select-sm" style="max-width:80px;border-radius:6px;" id="crmFK"><option value="">Kat.</option><option>SKD</option><option>CHF</option><option>WIBOR</option><option>Inne</option></select><select class="form-select form-select-sm" style="max-width:80px;border-radius:6px;" id="crmFSt"><option value="">Status</option><option>Nowy</option><option>Kontakt</option><option>Wysłana oferta</option><option>Negocjacje</option><option>Podpisana umowa</option><option>Odmowa</option></select><select class="form-select form-select-sm" style="max-width:100px;border-radius:6px;" id="crmFP"><option value="">Prawnik</option></select><button class="btn btn-sm" style="background:var(--teal);color:#fff;border-radius:6px;font-size:.68rem;" onclick="openLeadM()">+</button></div><div class="d-flex gap-2 mb-2"><button class="btn btn-sm btn-outline-secondary active" id="crmBP" onclick="setCrmV('pipe')" style="border-radius:6px;font-size:.68rem;">Pipeline</button><button class="btn btn-sm btn-outline-secondary" id="crmBL" onclick="setCrmV('list')" style="border-radius:6px;font-size:.68rem;">Lista</button></div><div id="crmPipe" class="kb"></div><div id="crmList" style="display:none"></div></div>
+
+<!-- CASES --><div id="vCases" class="vp" style="display:none"><div class="d-flex align-items-center gap-2 mt-2 mb-2 flex-wrap"><input type="text" class="form-control form-control-sm" style="max-width:160px;border-radius:6px;" id="csSrch" placeholder="Szukaj..."><select class="form-select form-select-sm" style="max-width:100px;border-radius:6px;" id="csFRodz"><option value="">Rodzaj</option><option>Sprawa frankowa</option><option>SKD</option><option>WIBOR</option></select><select class="form-select form-select-sm" style="max-width:100px;border-radius:6px;" id="csFPrawn"><option value="">Prawnik</option></select><select class="form-select form-select-sm" style="max-width:80px;border-radius:6px;" id="csFStan"><option value="">Stan</option><option>W toku</option><option>Zakończona</option></select><button class="btn btn-sm" style="background:var(--pri);color:#fff;border-radius:6px;font-size:.68rem;" onclick="openNewCaseM()">+ Sprawa</button></div><div id="csListArea"></div></div>
+
+<!-- TICKETS --><div id="vTickets" class="vp" style="display:none"><div class="d-flex align-items-center gap-2 mt-2 mb-2"><select class="form-select form-select-sm" style="max-width:100px;border-radius:6px;" id="ticFS"><option value="">Status</option><option>Nowy</option><option>W realizacji</option><option>Zamknięty</option></select><button class="btn btn-sm" style="background:var(--orn);color:#fff;border-radius:6px;font-size:.68rem;" onclick="openTicketM()">+ Ticket</button></div><div id="ticList"></div></div>
+
+<!-- NOTES --><div id="vNotes" class="vp" style="display:none"><div class="d-flex align-items-center gap-2 mt-2 mb-2"><input type="text" class="form-control form-control-sm" style="max-width:200px;border-radius:6px;" id="nS" placeholder="Szukaj..."><button class="btn btn-sm" style="background:var(--vio);color:#fff;border-radius:6px;font-size:.68rem;" onclick="openNote()">+</button></div><div id="nL"></div></div>
+
+<!-- POCZTA --><div id="vPoczta" class="vp" style="display:none"><div class="d-flex align-items-center gap-2 mt-2 mb-2 flex-wrap"><select class="form-select form-select-sm" style="max-width:120px;border-radius:6px;" id="pTyg"><option value="">Tydzień...</option></select><select class="form-select form-select-sm" style="max-width:110px;border-radius:6px;" id="pKto"><option value="">Czyja sprawa</option></select><button class="btn btn-sm btn-outline-secondary" style="font-size:.68rem;" onclick="loadPoczta()">🔄</button><button class="btn btn-sm" style="background:var(--acc);color:#fff;font-size:.68rem;" onclick="showRaport()">📊 Raport</button><button class="btn btn-sm" style="background:var(--pri);color:#fff;font-size:.68rem;" onclick="doExport()">📥 Export</button></div><div id="pList" style="overflow-x:auto;"></div><div id="pRaport" style="display:none;"></div></div>
+
+<!-- NADAWCZA --><div id="vNadawcza" class="vp" style="display:none"><div class="d-flex align-items-center gap-2 mt-2 mb-2 flex-wrap"><select class="form-select form-select-sm" style="max-width:110px;border-radius:6px;" id="nadSp"><option value="">Wszystkie sprawy</option></select><select class="form-select form-select-sm" style="max-width:90px;border-radius:6px;" id="nadSt"><option value="">Status</option><option>Nowa</option><option>W drodze</option><option>Doręczona</option></select><button class="btn btn-sm" style="background:var(--grn);color:#fff;font-size:.68rem;" onclick="openNadM()">+ Przesyłka</button><button class="btn btn-sm btn-outline-secondary" style="font-size:.66rem;" onclick="loadNadawcza()">🔄 Odśwież</button><button class="btn btn-sm btn-outline-secondary" style="font-size:.66rem;" onclick="doShipmentPDF()">📄 Raport PDF</button></div><div id="nadList"></div></div>
+
+<!-- NADAWCZA MODAL --><div class="modal fade" id="nadM" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header" style="background:#92400e;color:#fff;"><h5 class="modal-title" style="font-size:.85rem;font-weight:700;">📮 Nowa przesyłka</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="row mb-2"><div class="col-6"><input type="date" class="form-control form-control-sm" id="nadDt" style="border-radius:6px;"></div><div class="col-6"><input type="text" class="form-control form-control-sm" id="nadNr" placeholder="Nr nadania (PP)" style="border-radius:6px;"></div></div><div class="row mb-2"><div class="col-6"><select class="form-select form-select-sm" id="nadSpM" style="border-radius:6px;"><option value="">Sprawa —</option></select></div><div class="col-6"><input type="text" class="form-control form-control-sm" id="nadAdr" placeholder="Adresat" style="border-radius:6px;"></div></div><div class="row mb-2"><div class="col-6"><select class="form-select form-select-sm" id="nadRodz" style="border-radius:6px;"><option>List polecony</option><option>Przesyłka polecona priorytetowa</option><option>List polecony ZPO</option><option>Paczka pocztowa</option><option>Przesyłka kurierska</option></select></div><div class="col-6"><input type="text" class="form-control form-control-sm" id="nadKl" placeholder="Klient" style="border-radius:6px;"></div></div><textarea class="form-control form-control-sm mb-2" id="nadOpis" rows="2" placeholder="Opis pisma" style="border-radius:6px;"></textarea><input type="text" class="form-control form-control-sm" id="nadUwagi" placeholder="Uwagi" style="border-radius:6px;"></div><div class="modal-footer"><button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Anuluj</button><button class="btn btn-sm" onclick="doSaveNad()" style="background:#92400e;color:#fff;">📮 Wyślij</button></div></div></div></div>
+
+<!-- SŁOWNIKI --><div id="vDict" class="vp" style="display:none"><div class="d-flex align-items-center gap-2 mt-2 mb-2"><div class="view-tog"><button id="dtKl" class="active" onclick="setDict('klienci')">Klienci</button><button id="dtSt" onclick="setDict('strony')">Strony</button><button id="dtSd" onclick="setDict('sady')">Sądy</button><button id="dtPl" onclick="setDict('peln')">Pełnomocnicy</button></div><button class="btn btn-sm ms-auto" style="background:var(--grn);color:#fff;font-size:.68rem;" id="dictAddBtn" onclick="openDictAdd()">+ Dodaj</button></div><div id="dictList"></div></div>
+
+<!-- LOG --><div id="vLog" class="vp" style="display:none"><div class="tbox mt-1"><div style="font-size:.74rem;font-weight:700;color:var(--text2)">Historia</div><div id="logC"></div></div></div>
+</div>
+
+</div><!-- /main-content -->
+</div><!-- /app-layout -->
+<div class="bnav mobile-only"><div class="bnav-in"><button class="bnav-i active" onclick="go('dash')"><span class="bi">📊</span>Start</button><button class="bnav-i" onclick="go('task')"><span class="bi">📋</span>Zadania</button><button class="bnav-i" onclick="go('crm')"><span class="bi">🎯</span>CRM</button><button class="bnav-i" onclick="go('cases')"><span class="bi">⚖️</span>Sprawy</button><button class="bnav-i" onclick="go('hear')"><span class="bi">🏛️</span>Rozprawy</button></div></div>
+<button class="fab mobile-only" id="fab">+</button>
+
+<!-- AI --><div class="ai-chat" id="aiPanel"><div class="ai-hd"><span>🤖 Asystent</span><button style="background:none;border:none;color:#fff;font-size:1rem;cursor:pointer;" onclick="toggleAI()">✕</button></div><div class="ai-msgs" id="aiMsgs"><div class="ai-msg bot"><div class="ai-bub">Pytaj o sprawy, zadania, leady.</div></div></div><div class="ai-inp"><select class="form-select form-select-sm" id="aiCtx" style="width:80px;border-radius:6px;font-size:.64rem;"><option value="">Ogólne</option></select><label style="display:flex;align-items:center;gap:2px;font-size:.72rem;color:#ccc;white-space:nowrap;cursor:pointer;" title="Deep: czyta najnowszy plik z Drive"><input type="checkbox" id="aiDeep" style="margin:0;"> 🕵️</label><input type="text" class="form-control form-control-sm" id="aiQ" placeholder="Napisz..." style="flex:1;border-radius:6px;" onkeypress="if(event.key==='Enter')sendAI()"><button class="btn btn-sm" style="background:var(--vio);color:#fff;border-radius:6px;" onclick="sendAI()">→</button></div></div>
+
+<!-- MODALS (compact) -->
+<div class="modal fade" id="addM" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header" style="background:var(--acc);color:#fff;"><h5 class="modal-title" style="font-size:.85rem;font-weight:700;">Zadanie</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="row mb-2"><div class="col-5"><select class="form-select form-select-sm" id="aK" style="border-radius:6px;"><option value="" disabled selected>Kategoria</option><option>Termin procesowy</option><option>Termin nieprocesowy</option><option>Termin oczekujący</option><option>Rozprawa</option></select></div><div class="col-4"><input type="date" class="form-control form-control-sm" id="aT" style="border-radius:6px;"></div><div class="col-3"><input type="time" class="form-control form-control-sm" id="aH" style="border-radius:6px;"></div></div><div class="row mb-2"><div class="col-8"><input type="text" class="form-control form-control-sm" id="aKl" placeholder="Klient *" style="border-radius:6px;"></div><div class="col-4"><select class="form-select form-select-sm" id="aPr" style="border-radius:6px;"><option>Średni</option><option>Wysoki</option><option>Niski</option></select></div></div><div class="mb-2"><input type="text" class="form-control form-control-sm" id="aCz" placeholder="Czynność" style="border-radius:6px;"></div><div class="row mb-2"><div class="col-4"><select class="form-select form-select-sm" id="aOs" style="border-radius:6px;"><option value="">Osoba 1 —</option></select></div><div class="col-4"><select class="form-select form-select-sm" id="aOs2" style="border-radius:6px;"><option value="">Osoba 2 —</option></select></div><div class="col-4"><select class="form-select form-select-sm" id="aSp" style="border-radius:6px;"><option value="">Sprawa —</option></select></div></div><div class="mb-2"><input type="text" class="form-control form-control-sm" id="aMi" placeholder="Miejsce / Sąd" style="border-radius:6px;"></div></div><div class="modal-footer"><button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Anuluj</button><button class="btn btn-sm" onclick="doAdd()" style="background:var(--acc);color:#fff;">Zapisz</button></div></div></div></div>
+<div class="modal fade" id="editM" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header" style="background:var(--orn);color:#fff;"><h5 class="modal-title" style="font-size:.85rem;font-weight:700;">✏️ <span id="eId"></span></h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="hidden" id="eR"><div class="row mb-2"><div class="col-4"><select class="form-select form-select-sm" id="eK" style="border-radius:6px;"><option>Termin procesowy</option><option>Termin nieprocesowy</option><option>Termin oczekujący</option><option>Rozprawa</option></select></div><div class="col-4"><input type="date" class="form-control form-control-sm" id="eT" style="border-radius:6px;"></div><div class="col-4"><input type="time" class="form-control form-control-sm" id="eH" style="border-radius:6px;"></div></div><div class="row mb-2"><div class="col-6"><select class="form-select form-select-sm" id="eS" style="border-radius:6px;"><option>Niezrobione</option><option>W trakcie</option><option>Do weryfikacji</option><option>Zrobione</option></select></div><div class="col-6"><select class="form-select form-select-sm" id="ePr" style="border-radius:6px;"><option>Wysoki</option><option>Średni</option><option>Niski</option></select></div></div><div class="mb-2"><input type="text" class="form-control form-control-sm" id="eKl" placeholder="Klient" style="border-radius:6px;"></div><div class="mb-2"><input type="text" class="form-control form-control-sm" id="eCz" placeholder="Czynność" style="border-radius:6px;"></div><div class="row mb-2"><div class="col-4"><select class="form-select form-select-sm" id="eOs" style="border-radius:6px;"><option value="">Osoba 1 —</option></select></div><div class="col-4"><select class="form-select form-select-sm" id="eOs2" style="border-radius:6px;"><option value="">Osoba 2 —</option></select></div><div class="col-4"><select class="form-select form-select-sm" id="eSp" style="border-radius:6px;"><option value="">Sprawa —</option></select></div></div><div class="mb-2"><input type="text" class="form-control form-control-sm" id="eMi" placeholder="Miejsce" style="border-radius:6px;"></div></div><div class="modal-footer"><button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Anuluj</button><button class="btn btn-sm" onclick="doEdit()" style="background:var(--orn);color:#fff;">💾</button></div></div></div></div>
+<div class="modal fade" id="taskV" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content"><div class="modal-header" style="background:var(--pri);color:#fff;"><h5 class="modal-title" style="font-size:.85rem;font-weight:700;" id="tvT"></h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body" id="tvB" style="max-height:72vh;overflow-y:auto;"></div><div class="modal-footer" id="tvF"></div></div></div></div>
+<div class="modal fade" id="confM" tabindex="-1"><div class="modal-dialog modal-sm modal-dialog-centered"><div class="modal-content"><div class="modal-body text-center py-3"><div style="font-size:1.5rem">✅</div><b>Zrobione?</b><div class="mt-2 d-flex gap-2 justify-content-center"><button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Nie</button><button class="btn btn-sm" id="bConf" style="background:var(--grn);color:#fff;">Tak</button></div></div></div></div></div>
+<div class="modal fade" id="noteM" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header" style="background:var(--vio);color:#fff;"><h5 class="modal-title" style="font-size:.85rem;font-weight:700;" id="nmT">📝</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="hidden" id="nR"><input type="hidden" id="nLid"><input type="hidden" id="nTid"><div class="mb-2"><input type="text" class="form-control form-control-sm" id="nTt" placeholder="Tytuł *" style="border-radius:6px;"></div><div class="mb-2"><textarea class="form-control form-control-sm" id="nTr" rows="3" placeholder="Treść" style="border-radius:6px;"></textarea></div><div class="row mb-2"><div class="col-6"><input type="text" class="form-control form-control-sm" id="nTg" placeholder="Tagi" style="border-radius:6px;"></div><div class="col-6"><select class="form-select form-select-sm" id="nSp" style="border-radius:6px;"><option value="">Sprawa —</option></select></div></div></div><div class="modal-footer"><button class="btn btn-outline-danger btn-sm" id="bDelN" style="display:none;" onclick="doDelNote()">🗑️</button><button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Anuluj</button><button class="btn btn-sm" onclick="doSaveNote()" style="background:var(--vio);color:#fff;">💾</button></div></div></div></div>
+<div class="modal fade" id="leadM" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content"><div class="modal-header" style="background:var(--teal);color:#fff;"><h5 class="modal-title" style="font-size:.85rem;font-weight:700;" id="lmT">🎯</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="hidden" id="lR"><div class="row mb-2"><div class="col-4"><input type="text" class="form-control form-control-sm" id="lNz" placeholder="Imię *" style="border-radius:6px;"></div><div class="col-4"><input type="email" class="form-control form-control-sm" id="lEm" placeholder="Email" style="border-radius:6px;"></div><div class="col-4"><input type="text" class="form-control form-control-sm" id="lTe" placeholder="Telefon" style="border-radius:6px;"></div></div><div class="row mb-2"><div class="col-3"><select class="form-select form-select-sm" id="lKa" style="border-radius:6px;"><option>SKD</option><option>CHF</option><option>WIBOR</option><option>Inne</option></select></div><div class="col-3"><select class="form-select form-select-sm" id="lSr" style="border-radius:6px;"><option>Mail</option><option>Formularz KTZR</option><option>Telefon</option><option>Polecenie</option></select></div><div class="col-3"><select class="form-select form-select-sm" id="lSt" style="border-radius:6px;"><option>Nowy</option><option>Kontakt</option><option>Wysłana oferta</option><option>Negocjacje</option><option>Podpisana umowa</option><option>Odmowa</option></select></div><div class="col-3"><select class="form-select form-select-sm" id="lPrzyp" style="border-radius:6px;"><option value="">Przypisany</option></select></div></div><div class="row mb-2"><div class="col-4"><input type="text" class="form-control form-control-sm" id="lKw" placeholder="Kwota" style="border-radius:6px;"></div><div class="col-4"><input type="text" class="form-control form-control-sm" id="lBa" placeholder="Bank" style="border-radius:6px;"></div><div class="col-4"><input type="date" class="form-control form-control-sm" id="lNx" style="border-radius:6px;"></div></div><div class="mb-2"><textarea class="form-control form-control-sm" id="lOp" rows="2" placeholder="Opis" style="border-radius:6px;"></textarea></div></div><div class="modal-footer"><button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Anuluj</button><button class="btn btn-sm" onclick="doSaveLead()" style="background:var(--teal);color:#fff;">💾</button></div></div></div></div>
+<div class="modal fade" id="leadV" tabindex="-1"><div class="modal-dialog modal-xl"><div class="modal-content"><div class="modal-header" style="background:var(--pri);color:#fff;padding:8px 14px;"><div style="flex:1"><h5 class="modal-title" style="font-size:.9rem;font-weight:700;margin:0;" id="lvT"></h5><div id="lvSub" style="font-size:.68rem;opacity:.7;margin-top:1px;"></div></div><div class="d-flex align-items-center gap-2"><select class="form-select form-select-sm" id="lvStatus" style="border-radius:6px;font-size:.68rem;width:auto;background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.2);" onchange="onLvStatusChange()"><option>Nowy</option><option>Kontakt</option><option>Wysłana oferta</option><option>Negocjacje</option><option>Podpisana umowa</option><option>Odmowa</option></select><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div></div><div style="border-bottom:1px solid var(--brd);padding:0 14px;display:flex;gap:2px;"><button class="lv-tab active" onclick="lvTab('info')">📋 Info</button><button class="lv-tab" onclick="lvTab('contacts')">📞 Kontakty</button><button class="lv-tab" onclick="lvTab('notes')">📝 Notatki</button><button class="lv-tab" onclick="lvTab('tasks')">✅ Zadania</button><button class="lv-tab" onclick="lvTab('emails')">📧 Maile</button></div><div class="modal-body" id="lvB" style="max-height:65vh;overflow-y:auto;padding:12px 14px;"></div><div class="modal-footer" style="padding:6px 14px;" id="lvF"></div></div></div></div>
+<div class="modal fade" id="conM" tabindex="-1"><div class="modal-dialog modal-sm"><div class="modal-content"><div class="modal-header" style="background:var(--orn);color:#fff;"><h5 class="modal-title" style="font-size:.8rem;font-weight:700;">📞</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="hidden" id="conLid"><div class="mb-2"><select class="form-select form-select-sm" id="conTyp" style="border-radius:6px;"><option>Telefon</option><option>Email do klienta</option><option>Spotkanie</option><option>Wysłana oferta</option></select></div><div class="mb-2"><input type="date" class="form-control form-control-sm" id="conDt" style="border-radius:6px;"></div><div class="mb-2"><textarea class="form-control form-control-sm" id="conTr" rows="3" placeholder="Treść" style="border-radius:6px;"></textarea></div></div><div class="modal-footer"><button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Anuluj</button><button class="btn btn-sm" onclick="doAddCon()" style="background:var(--orn);color:#fff;">💾</button></div></div></div></div>
+<div class="modal fade" id="caseM" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content"><div class="modal-header" style="background:var(--pri);color:#fff;"><h5 class="modal-title" style="font-size:.85rem;font-weight:700;" id="csTitle">⚖️</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="hidden" id="csR"><div class="row mb-2"><div class="col-6"><select class="form-select form-select-sm" id="csKlient" style="border-radius:6px;" onchange="caseFormPreview('klient',this.value)"></select></div><div class="col-6"><select class="form-select form-select-sm" id="csStrona" style="border-radius:6px;" onchange="caseFormPreview('strona',this.value)"></select></div></div><div id="csPreviewRow" style="display:none" class="row mb-2"><div class="col-6"><div id="csKlientPreview"></div></div><div class="col-6"><div id="csStronaPreview"></div></div></div><div class="row mb-2"><div class="col-4"><select class="form-select form-select-sm" id="csPeln" style="border-radius:6px;"><option value="">—</option></select></div><div class="col-4"><select class="form-select form-select-sm" id="csRodzaj" style="border-radius:6px;"><option>Sprawa frankowa</option><option>SKD</option><option>WIBOR</option><option>Sprawa karna</option><option>Sprawa cywilna</option><option>Inna</option></select></div><div class="col-4"><select class="form-select form-select-sm" id="csPrawnik" style="border-radius:6px;"></select></div></div><div class="row mb-2"><div class="col-3"><select class="form-select form-select-sm" id="csSad1" style="border-radius:6px;"><option value="">Sąd I —</option></select></div><div class="col-2"><input type="text" class="form-control form-control-sm" id="csSygn1" placeholder="Sygn" style="border-radius:6px;"></div><div class="col-3"><select class="form-select form-select-sm" id="csSad2" style="border-radius:6px;"><option value="">Sąd II —</option></select></div><div class="col-2"><input type="text" class="form-control form-control-sm" id="csSygn2" placeholder="Sygn" style="border-radius:6px;"></div><div class="col-2"><input type="date" class="form-control form-control-sm" id="csData" style="border-radius:6px;"></div></div><div class="row mb-2"><div class="col-3"><select class="form-select form-select-sm" id="csStan" style="border-radius:6px;"><option>W toku</option><option>Zakończona</option><option>Zawieszona</option></select></div><div class="col-9"><textarea class="form-control form-control-sm" id="csOpis" rows="2" placeholder="Opis" style="border-radius:6px;"></textarea></div></div></div><div class="modal-footer"><button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Anuluj</button><button class="btn btn-sm" id="bCase" onclick="doSaveCase()" style="background:var(--pri);color:#fff;">🚀</button></div></div></div></div>
+<div class="modal fade" id="caseV" tabindex="-1"><div class="modal-dialog modal-xl"><div class="modal-content"><div class="modal-header" style="background:var(--pri);color:#fff;padding:8px 14px;"><div style="flex:1"><h5 class="modal-title" style="font-size:.9rem;font-weight:700;margin:0;" id="cvT"></h5><div id="cvSub" style="font-size:.68rem;opacity:.7;margin-top:1px;"></div></div><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div style="border-bottom:1px solid var(--brd);padding:0 14px;display:flex;gap:2px;"><button class="lv-tab cv-tab active" data-tab="metryka" onclick="setCvTab('metryka')">📋 Metryka</button><button class="lv-tab cv-tab" data-tab="pliki" onclick="setCvTab('pliki')">📁 Pliki</button><button class="lv-tab cv-tab" data-tab="zadania" onclick="setCvTab('zadania')">📋 Zadania</button><button class="lv-tab cv-tab" data-tab="notatki" onclick="setCvTab('notatki')">📝 Notatki</button><button class="lv-tab cv-tab" data-tab="timeline" onclick="setCvTab('timeline')">📅 Timeline</button><button class="lv-tab cv-tab" data-tab="poczta" onclick="setCvTab('poczta')">📮 Poczta</button><button class="lv-tab cv-tab" data-tab="ai" onclick="setCvTab('ai')">🤖 AI</button></div><div class="modal-body" id="cvB" style="max-height:65vh;overflow-y:auto;padding:12px 14px;"></div><div class="modal-footer" style="padding:6px 14px;" id="cvF"></div></div></div></div>
+<div class="modal fade" id="ticketM" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header" style="background:var(--orn);color:#fff;"><h5 class="modal-title" style="font-size:.85rem;font-weight:700;">🎫</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="mb-2"><input type="text" class="form-control form-control-sm" id="ticTyt" placeholder="Tytuł *" style="border-radius:6px;"></div><div class="mb-2"><textarea class="form-control form-control-sm" id="ticOp" rows="3" placeholder="Opis" style="border-radius:6px;"></textarea></div><div class="row mb-2"><div class="col-6"><select class="form-select form-select-sm" id="ticOdb" style="border-radius:6px;"><option value="">Odbiorca</option></select></div><div class="col-3"><select class="form-select form-select-sm" id="ticPri" style="border-radius:6px;"><option>Średni</option><option>Wysoki</option><option>Niski</option></select></div><div class="col-3"><input type="date" class="form-control form-control-sm" id="ticTerm" style="border-radius:6px;"></div></div><div class="mb-2"><select class="form-select form-select-sm" id="ticSp" style="border-radius:6px;"><option value="">Sprawa —</option></select></div></div><div class="modal-footer"><button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Anuluj</button><button class="btn btn-sm" onclick="doAddTicket()" style="background:var(--orn);color:#fff;">🎫 Wyślij</button></div></div></div></div>
+
+<!-- CLIENT CARD MODAL --><div class="modal fade" id="clientCardM" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content"><div class="modal-header" style="background:var(--teal);color:#fff;padding:8px 14px;"><div style="flex:1"><h5 class="modal-title" style="font-size:.9rem;font-weight:700;margin:0;" id="clcT"></h5><div id="clcSub" style="font-size:.68rem;margin-top:2px;"></div></div><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div style="border-bottom:1px solid var(--brd);padding:0 14px;display:flex;gap:2px;"><button class="clc-tab lv-tab active" data-tab="info" onclick="setClcTab('info')">📋 Dane</button><button class="clc-tab lv-tab" data-tab="sprawy" onclick="setClcTab('sprawy')">⚖️ Sprawy</button><button class="clc-tab lv-tab" data-tab="zadania" onclick="setClcTab('zadania')">📋 Zadania</button><button class="clc-tab lv-tab" data-tab="notatki" onclick="setClcTab('notatki')">📝 Notatki</button></div><div class="modal-body" id="clcB" style="max-height:65vh;overflow-y:auto;padding:12px 14px;"></div><div class="modal-footer" style="padding:6px 14px;" id="clcF"><button class="btn btn-sm btn-outline-secondary" style="font-size:.68rem;" onclick="bsH('clientCardM');dictType='klienci';var item=dictData.find(function(d){return d['Nazwa']===window._clcData.klient['Nazwa'];});if(item)openDictEdit(item.rowNumber);">✏️ Edytuj</button></div></div></div></div>
+
+<div class="modal fade" id="dictM" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header" style="background:var(--grn);color:#fff;"><h5 class="modal-title" style="font-size:.85rem;font-weight:700;" id="dictMT">📚</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body" id="dictMB"></div><div class="modal-footer"><button class="btn btn-outline-danger btn-sm" id="dictDel" style="display:none;" onclick="doDictDel()">🗑️</button><button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Anuluj</button><button class="btn btn-sm" onclick="doDictSave()" style="background:var(--grn);color:#fff;">💾</button></div></div></div></div>
+
+<!-- TASK DRAWER (slide-in z prawej — Google Tasks style) -->
+<div id="drawerBd" onclick="closeTaskDrawer()" style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1055;display:none;"></div>
+<div id="taskDrawer" style="position:fixed;top:0;right:0;height:100%;width:min(540px,100vw);background:var(--bg);border-left:1px solid var(--brd);z-index:1060;transform:translateX(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;box-shadow:-12px 0 48px rgba(0,0,0,.45);">
+  <div style="background:var(--pri);padding:10px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--brd);flex-shrink:0;">
+    <button onclick="closeTaskDrawer()" style="background:rgba(255,255,255,.1);border:none;color:#fff;font-size:1rem;cursor:pointer;padding:4px 12px;border-radius:6px;font-weight:700;line-height:1.4;">←</button>
+    <span id="tdT" style="flex:1;font-weight:700;font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;"></span>
+  </div>
+  <div id="tdB" style="flex:1;overflow-y:auto;padding:14px;"></div>
+  <div id="tdF" style="padding:10px 14px;border-top:1px solid var(--brd);flex-shrink:0;background:rgba(11,17,32,.6);backdrop-filter:var(--blur);"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+
+// ════════════════════════════════════════════
+// v12 INJECT — SweetAlert2, localStorage, hash routing, Chart.js, PTR
+// ════════════════════════════════════════════
+function toast(m,t,d){Swal.fire({toast:true,position:'top-end',icon:{'success':'success','error':'error','warning':'warning'}[t]||'info',title:m,showConfirmButton:false,timer:d||2500,timerProgressBar:true});}
+function showLoading(msg){Swal.fire({title:msg||'Ładowanie...',allowOutsideClick:false,allowEscapeKey:false,didOpen:function(){Swal.showLoading();}});}
+function hideLoading(){Swal.close();}
+function gRun(fn,args,onOK,opts){opts=opts||{};if(opts.loading)showLoading(opts.loading);var r=google.script.run.withSuccessHandler(function(res){if(opts.loading)hideLoading();if(opts.successMsg)toast(opts.successMsg,'success');if(onOK)onOK(res);}).withFailureHandler(function(err){if(opts.loading)hideLoading();Swal.fire({icon:'error',title:'Błąd',text:err.message||'Nieznany błąd',confirmButtonColor:'#3b6ce7'});});if(args===undefined)r[fn]();else if(Array.isArray(args))r[fn].apply(r,args);else r[fn](args);}
+function reload(){var cached=localStorage.getItem('kancelaria_data');if(cached){try{applyData(JSON.parse(cached));$('splash').classList.add('hide');}catch(e){}}google.script.run.withSuccessHandler(function(d){try{localStorage.setItem('kancelaria_data',JSON.stringify(d));}catch(e){}applyData(d);$('splash').classList.add('hide');}).withFailureHandler(function(er){toast(er.message,'error');$('splash').classList.add('hide');}).getInitialData();}
+function applyData(d){PRAW=d.prawnicy||[];A=d.tasks||[];CL=d.leads||[];CS=d.cases||[];_caseDrop=d.caseDrop||[];_stats=d.taskStats||{};_statusCounts=d.statusCounts||{};_workload=d.workload||{};_crmPipeline=d.crmPipeline||{};_crmStats=d.crmStats||{aktywne:0,konwersja:0};_casesStats=d.casesStats||{aktywne:0};popPraw();popF();popCaseDrop();rAll();lDash();if(window._pendingOpenTaskId){var _tid=window._pendingOpenTaskId;window._pendingOpenTaskId=null;var _task=A.find(function(z){return z['ID_Zadania']===_tid;});if(_task)setTimeout(function(){openTaskView(_task.rowNumber);},150);}}
+function go(v){cv=v;if(window.history&&window.history.replaceState)window.history.replaceState(null,'','#'+v);document.querySelectorAll('.vp').forEach(function(p){p.style.display='none';});var map={dash:'vDash',task:'vTask',hear:'vHear',cal:'vCal',crm:'vCrm',cases:'vCases',tickets:'vTickets',notes:'vNotes',poczta:'vPoczta',nadawcza:'vNadawcza',dict:'vDict',log:'vLog'};var el=$(map[v]);if(el)el.style.display='';document.querySelectorAll('.sidebar-item').forEach(function(s){s.classList.remove('active');});var sideItems=document.querySelectorAll('.sidebar-item');var sideMap={dash:0,task:1,hear:2,cal:3,crm:4,cases:5,dict:6,poczta:7,nadawcza:8,tickets:9,notes:10,log:11};if(sideItems[sideMap[v]])sideItems[sideMap[v]].classList.add('active');document.querySelectorAll('.bnav-i').forEach(function(b){b.classList.remove('active');});var mMap={dash:0,task:1,crm:2,cases:3,hear:4};var mBtns=document.querySelectorAll('.bnav-i');if(mBtns[mMap[v]])mBtns[mMap[v]].classList.add('active');if(v==='cal')rCal();if(v==='notes')loadNotes();if(v==='crm')rCrm();if(v==='cases')rCsList();if(v==='hear')loadHear();if(v==='tickets')loadTickets();if(v==='poczta')loadPoczta();if(v==='nadawcza')loadNadawcza();if(v==='dict')loadDict();if(v==='log')loadLogs();if(v==='dash')lDash();}
+var chartStatus=null,chartCRM=null;
+function renderChartJS(canvasId,data,colors,chartRef){var ctx=$(canvasId);if(!ctx)return null;if(chartRef)chartRef.destroy();var labels=Object.keys(data),values=labels.map(function(k){return data[k];}),bgColors=labels.map(function(k){return colors[k]||'#94a3b8';});return new Chart(ctx,{type:'bar',data:{labels:labels,datasets:[{data:values,backgroundColor:bgColors,borderRadius:4,barPercentage:0.7}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10},color:'#94a3b8'},grid:{display:false}},y:{beginAtZero:true,ticks:{stepSize:1,font:{size:10},color:'#94a3b8',precision:0},grid:{color:'rgba(0,0,0,.04)'}}},animation:{duration:600,easing:'easeOutQuart'}}});}
+document.addEventListener('DOMContentLoaded',function(){var mc=document.querySelector('.main-content'),ptr=document.getElementById('ptr');if(mc&&ptr){var startY=0,pulling=false;mc.addEventListener('touchstart',function(ev){if(mc.scrollTop===0){startY=ev.touches[0].clientY;pulling=true;}},{passive:true});mc.addEventListener('touchmove',function(ev){if(!pulling)return;var diff=ev.touches[0].clientY-startY;if(diff>0&&diff<120){ptr.style.maxHeight=Math.min(diff*0.5,30)+'px';ptr.style.opacity=Math.min(diff/80,1);}},{passive:true});mc.addEventListener('touchend',function(){if(!pulling)return;var diff=parseInt(ptr.style.maxHeight)||0;pulling=false;if(diff>20){ptr.textContent='⏳ Odświeżam...';ptr.style.maxHeight='30px';reload();setTimeout(function(){ptr.style.maxHeight='0';ptr.textContent='↓ Pociągnij, aby odświeżyć';},1500);}else ptr.style.maxHeight='0';},{passive:true});}});
+// ═══ END v12 INJECT ═══
+
+var A=[],N=[],CL=[],CS=[],cR=null,cY,cM,cv='dash',crmV='pipe',tView='cards',PRAW=[],lvData=null,lvActiveTab='info',tvData=null;
+var stCol={'Nowy':'#3b6ce7','Kontakt':'#d97706','Wysłana oferta':'#ea580c','Negocjacje':'#7c3aed','Podpisana umowa':'#16a34a','Odmowa':'#dc2626'};
+var avaCols=['#3b6ce7','#6366f1','#db2777','#d97706','#0d9488','#dc2626','#7c3aed','#0891b2','#ea580c','#059669'];
+function $(id){return document.getElementById(id);}function bsS(id){new bootstrap.Modal($(id)).show();}function bsH(id){var m=bootstrap.Modal.getInstance($(id));if(m)m.hide();}
+// [v12] stary toast usunięty — nowy w inject
+function e(s){return s?s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'):'';}
+function sN(x){return(x||'').split('@')[0];}
+
+// ═══ HELPERS ═══
+function getInit(name){var n=sN(name).trim();if(!n)return'?';var p=n.split(/[\s.]+/);return p.length>=2?(p[0][0]+p[p.length-1][0]).toUpperCase():n.substring(0,2).toUpperCase();}
+function avaHtml(name,sz){sz=sz||30;var init=getInit(name);var h=0;for(var i=0;i<(name||'').length;i++)h=((h<<5)-h)+(name||'').charCodeAt(i);var col=avaCols[Math.abs(h)%avaCols.length];return'<div class="ava" style="background:'+col+';width:'+sz+'px;height:'+sz+'px;min-width:'+sz+'px;font-size:'+Math.round(sz*0.42)+'px" title="'+e(sN(name))+'">'+init+'</div>';}
+function priCls(p){var l=(p||'').toLowerCase();return l==='wysoki'?'p-high':l==='niski'?'p-low':'p-mid';}
+function catIcon(k){if(!k)return'📄';var l=k.toLowerCase();return l.indexOf('rozprawa')>=0?'⚖️':l.indexOf('oczekuj')>=0?'⏸️':l.indexOf('procesowy')>=0&&l.indexOf('nie')<0?'📋':l.indexOf('nieprocesowy')>=0?'📌':'📄';}
+function kK(r){if(!r)return'i';var k=r.toLowerCase();if(k.indexOf('oczekuj')>=0)return'o';if(k.indexOf('procesowy')>=0&&k.indexOf('nie')<0)return'p';if(k.indexOf('nieprocesowy')>=0)return'n';if(k.indexOf('rozprawa')>=0)return'r';return'i';}
+function DL(t){if(!t)return{cls:'dl-far',text:'—',days:999,bar:'var(--mut)'};try{var n=new Date();n.setHours(0,0,0,0);var dd=new Date(t);if(isNaN(dd))return{cls:'dl-far',text:'—',days:999,bar:'var(--mut)'};dd.setHours(0,0,0,0);var d=Math.round((dd-n)/864e5);if(d<0)return{cls:'dl-over',text:Math.abs(d)+'d temu',days:d,bar:'var(--red)'};if(d===0)return{cls:'dl-today',text:'DZIŚ',days:0,bar:'var(--orn)'};if(d===1)return{cls:'dl-today',text:'jutro',days:1,bar:'var(--orn)'};if(d<=7)return{cls:'dl-soon',text:'za '+d+'d',days:d,bar:'var(--grn)'};return{cls:'dl-far',text:e(t),days:d,bar:'var(--mut)'};}catch(x){return{cls:'dl-far',text:'—',days:999,bar:'var(--mut)'};}}
+function sB(s){var l=(s||'').toLowerCase();if(l==='zrobione')return'<span style="color:var(--grn);font-weight:700;font-size:.92rem">✓</span>';if(l.indexOf('trak')>=0)return'<span style="color:var(--orn);font-size:.92rem">⏳</span>';if(l.indexOf('weryf')>=0)return'<span style="color:var(--acc);font-size:.92rem">🔍</span>';return'';}
+
+document.addEventListener("DOMContentLoaded",function(){var n=new Date();cY=n.getFullYear();cM=n.getMonth();
+var startTab=(window.location.hash||'').replace('#','')||'dash';
+var validTabs=['dash','task','hear','cal','crm','cases','tickets','notes','poczta','nadawcza','dict','log'];
+if(validTabs.indexOf(startTab)<0)startTab='dash';
+cv=startTab;reload();setTimeout(function(){go(startTab);},100);
+window.addEventListener('hashchange',function(){var tab=(window.location.hash||'').replace('#','')||'dash';if(tab!==cv)go(tab);});
+$('sI').addEventListener('input',rAll);$('fK').addEventListener('change',rAll);$('fP').addEventListener('change',rAll);$('fO').addEventListener('change',rAll);
+$('nS').addEventListener('input',rNotes);$('crmSrch').addEventListener('input',rCrm);$('crmFK').addEventListener('change',rCrm);$('crmFSt').addEventListener('change',rCrm);$('crmFP').addEventListener('change',rCrm);
+$('csSrch').addEventListener('input',rCsList);$('csFRodz').addEventListener('change',rCsList);$('csFPrawn').addEventListener('change',rCsList);$('csFStan').addEventListener('change',rCsList);
+$('hrP').addEventListener('change',loadHear);$('hrM').addEventListener('change',loadHear);$('ticFS').addEventListener('change',loadTickets);
+$('pTyg').addEventListener('change',loadPoczta);$('pKto').addEventListener('change',function(){rPoczta();});
+$('bConf').addEventListener('click',function(){if(!cR)return;bsH('confM');google.script.run.withSuccessHandler(function(){toast('✅','success');reload();}).markTaskAsDone(cR);cR=null;});
+$('fab').addEventListener('click',function(){bsS('addM');});
+setTimeout(function(){$('splash').classList.add('hide');},1600);});
+
+function popPraw(){['crmFP','csFPrawn','csPrawnik','lPrzyp','ticOdb','hrP','aOs','aOs2','eOs','eOs2'].forEach(function(id){var sel=$(id);if(!sel)return;var v=sel.value,isF=id==='crmFP'||id==='csFPrawn'||id==='hrP';sel.innerHTML=isF?'<option value="">Prawnik</option>':'<option value="">—</option>';PRAW.forEach(function(p){sel.innerHTML+='<option value="'+e(p.email)+'">'+e(p.nazwa)+'</option>';});sel.value=v;});}
+function go(v){cv=v;document.querySelectorAll('.vp').forEach(function(p){p.style.display='none';});var map={dash:'vDash',task:'vTask',hear:'vHear',cal:'vCal',crm:'vCrm',cases:'vCases',tickets:'vTickets',notes:'vNotes',poczta:'vPoczta',nadawcza:'vNadawcza',dict:'vDict',log:'vLog'};var el=$(map[v]);if(el)el.style.display='';
+// Sidebar highlight
+document.querySelectorAll('.sidebar-item').forEach(function(s){s.classList.remove('active');});
+var sideItems=document.querySelectorAll('.sidebar-item');
+var sideMap={dash:0,task:1,hear:2,cal:3,crm:4,cases:5,dict:6,poczta:7,nadawcza:8,tickets:9,notes:10,log:11};
+if(sideItems[sideMap[v]])sideItems[sideMap[v]].classList.add('active');
+// Mobile nav
+document.querySelectorAll('.bnav-i').forEach(function(b){b.classList.remove('active');});
+var mMap={dash:0,task:1,crm:2,cases:3,hear:4};
+var mBtns=document.querySelectorAll('.bnav-i');
+if(mBtns[mMap[v]])mBtns[mMap[v]].classList.add('active');
+if(v==='cal')rCal();if(v==='notes')loadNotes();if(v==='crm')rCrm();if(v==='cases')rCsList();if(v==='hear')loadHear();if(v==='tickets')loadTickets();if(v==='poczta')loadPoczta();if(v==='nadawcza')loadNadawcza();if(v==='dict')loadDict();if(v==='log')loadLogs();if(v==='dash')lDash();}
+// [v12] stary reload usunięty — nowy w inject
+var _caseDrop=[],_stats={},_statusCounts={},_workload={},_crmPipeline={},_crmStats={aktywne:0,konwersja:0},_casesStats={aktywne:0};
+function popCaseDrop(){['aSp','eSp','nSp','ticSp'].forEach(function(id){var sel=$(id);if(!sel)return;var v=sel.value;sel.innerHTML='<option value="">Sprawa —</option>';_caseDrop.forEach(function(c){sel.innerHTML+='<option value="'+e(c.id)+'">'+e(c.id)+' '+e(c.klient)+'</option>';});sel.value=v;});var ac=$('aiCtx');if(ac){ac.innerHTML='<option value="">Ogólne</option>';_caseDrop.forEach(function(c){ac.innerHTML+='<option value="case:'+e(c.id)+'">'+e(c.id)+'</option>';});}}
+function popF(){var p={};A.forEach(function(z){var o=(z['Osoba odpowiedzialna']||'').trim();if(o)p[o]=true;});var s=Object.keys(p).sort();$('fO').innerHTML='<option value="">Wszyscy</option>';s.forEach(function(p){$('fO').innerHTML+='<option value="'+e(p)+'">'+e(sN(p))+'</option>';});}
+function loadCaseDrop(){if(_caseDrop.length){popCaseDrop();return;}google.script.run.withSuccessHandler(function(list){_caseDrop=list||[];popCaseDrop();}).getCasesForDropdown();}
+
+// ═══ FILTER ═══
+function _rozprPast_(z){if((z['Kategoria']||'').toLowerCase().indexOf('rozprawa')<0)return false;var d=new Date(z['Termin']);if(isNaN(d))return false;var n=new Date();n.setHours(0,0,0,0);d.setHours(0,0,0,0);return d<n;}
+function getFiltered(){var q=($('sI').value||'').toLowerCase(),fk=$('fK').value,fp=$('fP').value,fo=$('fO').value;return A.filter(function(z){if(_rozprPast_(z))return false;if(fk&&kK(z['Kategoria'])!==fk)return false;if(fp&&(z['Priorytet']||'').toLowerCase().indexOf(fp)<0)return false;if(fo&&(z['Osoba odpowiedzialna']||'').trim()!==fo)return false;if(q&&((z['ID_Zadania']||'')+(z['Klient_Sprawa']||'')+(z['Rodzaj_Czynnosci']||'')).toLowerCase().indexOf(q)<0)return false;return true;});}
+
+// ═══ VIEW TOGGLE ═══
+function setTView(v){tView=v;$('vtCards').classList.toggle('active',v==='cards');$('vtTable').classList.toggle('active',v==='table');$('vtKanban').classList.toggle('active',v==='kanban');$('vtRozpr').classList.toggle('active',v==='rozpr');$('mC').style.display=v==='cards'?'':'none';$('mTbl').style.display=v==='table'?'':'none';$('mKb').style.display=v==='kanban'?'':'none';$('mRozpr').style.display=v==='rozpr'?'':'none';rAll();}
+function rAll(){if(tView==='cards')rCards();else if(tView==='table')rTable();else if(tView==='rozpr')rRozpr();else rKb();}
+
+// ═══ CARDS VIEW ═══
+function rCards(){var f=getFiltered();var mc=$('mC');mc.innerHTML='';if(!f.length){mc.innerHTML='<div class="text-center text-muted py-4" style="font-size:.8rem">Brak zadań</div>';return;}f.forEach(function(z){var dl=DL(z['Termin']);var isDone=(z['Status']||'').toLowerCase()==='zrobione';var conf=(z['Potwierdzone przyjęcie zadania']||'').trim();mc.innerHTML+='<div class="tc '+priCls(z['Priorytet'])+(isDone?' done':'')+'" onclick="openTaskView('+z.rowNumber+')">'
++'<div style="display:flex;justify-content:space-between;align-items:start;gap:8px">'
++'<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:.82rem">'+e(z['Klient_Sprawa']||'')+'</div>'
++'<div style="font-size:.72rem;color:var(--text2)">'+e(z['Rodzaj_Czynnosci']||'')+'</div></div>'
++'<div style="display:flex;align-items:center;gap:4px;flex-shrink:0">'+avaHtml(z['Osoba odpowiedzialna'],20)+(z['Osoba_2']?avaHtml(z['Osoba_2'],20):'')+'</div></div>'
++'<div style="display:flex;align-items:center;gap:6px;margin-top:5px;font-size:.64rem;color:var(--text2);flex-wrap:wrap">'
++'<span class="dl '+dl.cls+'">'+dl.text+'</span>'
++(z['Godzina']?'<span class="chip chip-hr">'+e(z['Godzina'])+'</span>':'')
++sB(z['Status'])
++'<span class="conf-dot" style="background:'+(conf?'var(--grn)':'transparent')+';border:1.5px solid '+(conf?'var(--grn)':'var(--orn)')+'"></span>'
++'<span class="chip chip-cat">'+catIcon(z['Kategoria'])+' '+e((z['Kategoria']||'').replace('Termin ','').substring(0,6))+'</span>'
++(z['ID_Sprawy']?'<span class="chip chip-case">'+e(z['ID_Sprawy'])+'</span>':'')
++'<span style="font-size:.5rem;color:#ccc">'+e(z['ID_Zadania']||'')+'</span>'
++'</div></div>';});}
+
+// ═══ TABLE VIEW ═══
+function gcalUrl(z){var t=z['Termin']||'';if(!t)return'';try{var d=new Date(t);if(isNaN(d))return'';var ds=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');var hr=(z['Godzina']||'').replace(':','');var start=hr?ds+'T'+hr.padEnd(4,'0')+'00':ds;var end=hr?ds+'T'+String(Math.min(23,parseInt(hr.substring(0,2))+1)).padStart(2,'0')+hr.substring(2).padEnd(2,'0')+'00':ds;var title=encodeURIComponent((z['Klient_Sprawa']||'')+(z['Rodzaj_Czynnosci']?' — '+z['Rodzaj_Czynnosci']:''));var det=encodeURIComponent('ID: '+(z['ID_Zadania']||'')+'\nSprawa: '+(z['ID_Sprawy']||'')+'\nMiejsce: '+(z['Miejsce']||''));var loc=encodeURIComponent(z['Miejsce']||'');return'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+title+'&dates='+start+'/'+end+'&details='+det+'&location='+loc;}catch(x){return'';}}
+function rTable(){var f=getFiltered();var el=$('mTbl');if(!f.length){el.innerHTML='<div class="text-center text-muted py-4" style="font-size:.78rem">Brak</div>';return;}
+f=f.slice().sort(function(a,b){
+  function cPri(k){var l=(k||'').toLowerCase();if(l.indexOf('rozprawa')>=0)return 0;if(l.indexOf('procesowy')>=0&&l.indexOf('nie')<0)return 1;if(l.indexOf('nieprocesowy')>=0)return 2;if(l.indexOf('oczekuj')>=0)return 3;return 4;}
+  var ca=cPri(a['Kategoria']),cb=cPri(b['Kategoria']);
+  if(ca!==cb)return ca-cb;
+  return new Date(a['Termin']||'2099-12-31')-new Date(b['Termin']||'2099-12-31');
+});
+var catLabels={'Rozprawa':'⚖️ ROZPRAWY','Termin procesowy':'📋 TERMINY PROCESOWE','Termin nieprocesowy':'📌 TERMINY NIEPROCESOWE','Termin oczekujący':'⏸️ TERMINY OCZEKUJĄCE'};
+var catColors={'Rozprawa':'#1e40af','Termin procesowy':'#9d174d','Termin nieprocesowy':'#6d28d9','Termin oczekujący':'#92400e'};
+var h='';
+var lastCat='';
+f.forEach(function(z){
+  var kat=(z['Kategoria']||'').trim();
+  var isRozpr=kat==='Rozprawa';
+  if(kat!==lastCat){
+    // Zamknij poprzednią
+    if(lastCat){var wasRozpr=(lastCat==='Rozprawa');h+=wasRozpr?'</tbody></table>':'</div>';}
+    lastCat=kat;
+    var label=catLabels[kat]||('📄 '+(kat||'INNE').toUpperCase());
+    var col=catColors[kat]||'var(--text2)';
+    var cnt=f.filter(function(x){return(x['Kategoria']||'').trim()===kat&&(x['Status']||'').toLowerCase()!=='zrobione';}).length;
+    h+='<div style="background:var(--pri);color:#fff;font-weight:700;font-size:1rem;padding:10px 14px;margin-top:16px;border-radius:4px 4px 0 0;letter-spacing:.3px;border-bottom:3px solid var(--acc)"><span style="color:'+col+';filter:brightness(2.5)">●</span> '+label+' <span style="font-weight:400;opacity:.6;font-size:.88rem">('+cnt+')</span></div>';
+    // Nagłówek per kategoria
+    if(isRozpr){
+      h+='<table class="t-tbl"><thead><tr><th>Klient / Sprawa</th><th>Data</th><th>Godz.</th><th>Sąd / Sala</th><th>Kto idzie</th><th>St.</th></tr></thead><tbody>';
+    }else{
+      h+='<div class="task-list">';
+    }
+  }
+  var dl=DL(z['Termin']);var isDone=(z['Status']||'').toLowerCase()==='zrobione';var trCls=isDone?'t-done':(dl.days<0?'t-over':(dl.days<=1?'t-today':''));var gc=gcalUrl(z);var pri=(z['Priorytet']||'').toLowerCase()==='wysoki';
+  
+  if(isRozpr){
+    h+='<tr class="'+trCls+'" onclick="openTaskView('+z.rowNumber+')">'
+    +'<td><div style="display:flex;align-items:center;gap:4px">'+(pri?'<span style="color:var(--red);font-weight:800;font-size:1.2rem">!</span>':'')+'<div><b style="font-size:1rem">'+e(z['Klient_Sprawa']||'')+'</b>'+(z['ID_Sprawy']?'<div style="font-size:.82rem;color:var(--text2)">'+e(z['ID_Sprawy'])+'</div>':'')+'</div></div></td>'
+    +'<td><span class="dl '+dl.cls+'">'+dl.text+'</span></td>'
+    +'<td><b style="font-size:1rem">'+e(z['Godzina']||'—')+'</b></td>'
+    +'<td style="white-space:normal;font-size:.92rem">'+e(z['Miejsce']||'—')+'</td>'
+    +'<td>'+avaHtml(z['Osoba odpowiedzialna'],30)+' <span style="font-size:.88rem">'+e(sN(z['Osoba odpowiedzialna']))+'</span></td>'
+    +'<td>'+sB(z['Status'])+' '+(gc?'<a href="'+gc+'" target="_blank" onclick="event.stopPropagation()" style="font-size:.88rem;text-decoration:none;">📅</a>':'')+'</td>'
+    +'</tr>';
+  }else{
+    var conf=(z['Potwierdzone przyjęcie zadania']||'').trim();
+    var lBorder=pri?'border-left:3px solid var(--red);':'border-left:3px solid transparent;';
+    var title=(z['Klient_Sprawa']||'');
+    var action=(z['Rodzaj_Czynnosci']||'');
+    // Skrócony tytuł: "Klient — Czynność"
+    var fullTitle=title+(action?' — '+action:'');
+    if(fullTitle.length>80)fullTitle=fullTitle.substring(0,77)+'...';
+    // Pismo wysłane (tylko procesowe)
+    var isProcesowy=kat==='Termin procesowy';
+    var pismoWysl=(z['Pismo_Wyslane']||'').trim();
+    var pismoIcon='';
+    if(isProcesowy&&!isDone){
+      pismoIcon=pismoWysl
+        ?'<span style="color:var(--grn);font-size:1rem;cursor:pointer" title="Pismo wysłane: '+e(pismoWysl)+'" onclick="event.stopPropagation();togglePismo('+z.rowNumber+')">📨</span>'
+        :'<span style="color:var(--red);font-size:1rem;cursor:pointer;opacity:.6" title="Pismo NIE wysłane — kliknij aby oznaczyć" onclick="event.stopPropagation();togglePismo('+z.rowNumber+')">📝</span>';
+    }
+    
+    h+='<div class="tsk-row '+trCls+'" style="'+lBorder+'" onclick="openTaskView('+z.rowNumber+')">'
+    +'<div class="tsk-main" style="flex-direction:column;align-items:flex-start;gap:2px">'
+    +'<div style="display:flex;align-items:center;gap:6px;width:100%">'
+    +(pri?'<span style="color:var(--red);font-weight:800;font-size:1.1rem;line-height:1;flex-shrink:0">!</span>':'')
+    +'<span class="tsk-title">'+e(z['Klient_Sprawa']||'')+'</span>'
+    +'</div>'
+    +(z['Rodzaj_Czynnosci']?'<div style="font-size:.72rem;color:var(--text2);padding-left:'+(pri?'18px':'0')+'">'+e(z['Rodzaj_Czynnosci'])+'</div>':'')
+    +'</div>'
+    +'<div class="tsk-meta">'
+    +pismoIcon
+    +'<span class="dl '+dl.cls+'" style="min-width:50px;text-align:center">'+dl.text+'</span>'
+    +(z['Godzina']?'<span style="font-size:.72rem;color:var(--orn);font-weight:700">'+e(z['Godzina'])+'</span>':'')
+    +'<div style="display:flex;gap:2px">'+avaHtml(z['Osoba odpowiedzialna'],26)+(z['Osoba_2']?avaHtml(z['Osoba_2'],26):'')+'</div>'
+    +(conf?'<span style="color:var(--grn);font-size:.85rem" title="Potwierdzone">🤝</span>':'')
+    +(gc?'<a href="'+gc+'" target="_blank" onclick="event.stopPropagation()" style="color:var(--text2);font-size:.82rem;text-decoration:none" title="Dodaj do kalendarza">📅</a>':'')
+    +'</div>'
+    +'</div>';
+  }
+});
+if(lastCat){var wasR=(lastCat==='Rozprawa');h+=wasR?'</tbody></table>':'</div>';}
+el.innerHTML=h;}
+
+// ═══ KANBAN VIEW ═══
+function rKb(){var f=getFiltered();var el=$('mKb');el.innerHTML='';var wrap=document.createElement('div');wrap.className='kb';
+[{s:'Niezrobione',c:'var(--red)'},{s:'W trakcie',c:'var(--orn)'},{s:'Do weryfikacji',c:'var(--acc)'},{s:'Zrobione',c:'var(--grn)'}].forEach(function(col){var ce=document.createElement('div');ce.className='kc';var filtered=f.filter(function(z){var st=(z['Status']||'').toLowerCase();if(col.s==='Zrobione')return st==='zrobione';if(col.s==='W trakcie')return st.indexOf('trak')>=0;if(col.s==='Do weryfikacji')return st.indexOf('weryf')>=0;return st!=='zrobione'&&st.indexOf('trak')<0&&st.indexOf('weryf')<0;});
+ce.innerHTML='<div class="kch"><span style="color:'+col.c+'">● </span>'+col.s+' <span style="font-size:.62rem;color:var(--mut);font-weight:400">'+filtered.length+'</span></div>';
+var body=document.createElement('div');body.className='kcs dz';body.dataset.status=col.s;
+body.addEventListener('dragover',function(ev){ev.preventDefault();body.classList.add('dov');});body.addEventListener('dragleave',function(){body.classList.remove('dov');});body.addEventListener('drop',function(ev){ev.preventDefault();body.classList.remove('dov');var rn=parseInt(ev.dataTransfer.getData('text/plain'));if(rn)google.script.run.withSuccessHandler(function(){toast('✓','success');reload();}).changeTaskStatus(rn,col.s);});
+filtered.forEach(function(z){var dl=DL(z['Termin']);var cd=document.createElement('div');cd.className='kcard';cd.draggable=true;cd.style.borderLeftColor=(z['Priorytet']||'').toLowerCase()==='wysoki'?'var(--red)':'var(--mut)';
+cd.innerHTML='<div style="display:flex;justify-content:space-between;align-items:start;gap:4px"><div style="flex:1"><b>'+e(z['Klient_Sprawa']||'')+'</b><div style="font-size:.64rem;color:var(--text2)">'+e((z['Rodzaj_Czynnosci']||'').substring(0,35))+'</div></div>'+avaHtml(z['Osoba odpowiedzialna'],24)+'</div>'
++'<div style="display:flex;align-items:center;gap:4px;margin-top:3px;font-size:.72rem;color:var(--text2)">'
++'<span class="dl '+dl.cls+'" style="font-size:.68rem">'+dl.text+'</span>'
++(z['Godzina']?'<span>'+e(z['Godzina'])+'</span>':'')
++(z['ID_Sprawy']?'<span class="chip chip-case" style="font-size:.48rem">'+e(z['ID_Sprawy'])+'</span>':'')
++'</div>';
+cd.addEventListener('dragstart',function(ev){ev.dataTransfer.setData('text/plain',z.rowNumber);});
+cd.addEventListener('click',function(){openTaskView(z.rowNumber);});
+body.appendChild(cd);});
+ce.appendChild(body);wrap.appendChild(ce);});
+el.appendChild(wrap);}
+
+// ═══ ROZPRAWY (raw chronological) ═══
+function rRozpr(){var hrs=A.filter(function(z){return(z['Kategoria']||'').toLowerCase().indexOf('rozprawa')>=0&&!_rozprPast_(z);});hrs.sort(function(a,b){var da=new Date(a['Termin']||'2099-12-31'),db=new Date(b['Termin']||'2099-12-31');if(da.getTime()!==db.getTime())return da-db;return(a['Godzina']||'').localeCompare(b['Godzina']||'');});var el=$('mRozpr');if(!hrs.length){el.innerHTML='<div class="text-center text-muted py-4" style="font-size:.78rem">Brak rozpraw</div>';return;}var h='<table class="t-tbl"><thead><tr><th>Termin</th><th>Godz.</th><th>Klient / Sprawa</th><th>Czynność</th><th>Sąd / Sala</th><th>Osoba</th><th>St.</th><th></th><th></th></tr></thead><tbody>';hrs.forEach(function(z){var dl=DL(z['Termin']);var isDone=(z['Status']||'').toLowerCase()==='zrobione';var conf=(z['Potwierdzone przyjęcie zadania']||'').trim();var trCls=isDone?'t-done':(dl.days<0?'t-over':(dl.days<=1?'t-today':''));var gc=gcalUrl(z);h+='<tr class="'+trCls+'">'+'<td onclick="openTaskView('+z.rowNumber+')"><b>'+e(z['Termin']||'')+'</b> <span class="dl '+dl.cls+'" style="font-size:.68rem">'+dl.text+'</span></td>'+'<td onclick="openTaskView('+z.rowNumber+')"><b>'+e(z['Godzina']||'—')+'</b></td>'+'<td onclick="openTaskView('+z.rowNumber+')" style="font-weight:600">'+e(z['Klient_Sprawa']||'')+(z['ID_Sprawy']?' <span style="font-size:.7rem;color:var(--text2);font-weight:400">'+e(z['ID_Sprawy'])+'</span>':'')+'</td>'+'<td onclick="openTaskView('+z.rowNumber+')">'+e(z['Rodzaj_Czynnosci']||'')+'</td>'+'<td onclick="openTaskView('+z.rowNumber+')">'+e(z['Miejsce']||'—')+'</td>'+'<td onclick="openTaskView('+z.rowNumber+')">'+avaHtml(z['Osoba odpowiedzialna'],24)+'</td>'+'<td onclick="openTaskView('+z.rowNumber+')">'+sB(z['Status'])+' '+(conf?'🤝':'⏳')+'</td>'+'<td>'+(gc?'<a href="'+gc+'" target="_blank" onclick="event.stopPropagation()" style="font-size:.7rem;text-decoration:none;" title="Google Calendar">📅</a>':'')+'</td>'+'</tr>';});el.innerHTML=h+'</tbody></table>';}
+
+// ═══ DASHBOARD ═══
+function lDash(){var now=new Date();now.setHours(0,0,0,0);var t=0,d=0,o=0;A.forEach(function(z){if((z['Status']||'').toLowerCase()==='zrobione')return;t++;var dd=new Date(z['Termin']);if(!isNaN(dd)){dd.setHours(0,0,0,0);if(dd<now)o++;if(dd.getTime()===now.getTime())d++;}});$('s0').textContent=t;$('s1').textContent=d;$('s2').textContent=o;
+// Use preloaded batch data (no extra calls)
+chartStatus=renderChartJS('chS',_statusCounts,{'Niezrobione':'#dc2626','W trakcie':'#d97706','Do weryfikacji':'#3b6ce7','Zrobione':'#16a34a'},chartStatus);
+var wl=$('wlBox');wl.innerHTML='';var ks=Object.keys(_workload);if(ks.length){var mx=Math.max.apply(null,ks.map(function(k){return _workload[k].total;}))||1;ks.sort(function(a,b){return _workload[b].total-_workload[a].total;});ks.forEach(function(k){var dd=_workload[k],pc=Math.max((dd.total/mx)*100,8);wl.innerHTML+='<div class="wl-bar"><div class="wl-name">'+e(sN(k))+'</div><div class="wl-fill" style="width:'+pc+'%;background:'+(dd.przeterminowane>0?'var(--red)':'var(--acc)')+'">'+dd.total+'</div></div>';});}
+// These 3 still need separate calls (lightweight)
+chartCRM=renderChartJS('chCRM',_crmPipeline,stCol,chartCRM);
+$('s6').textContent=_crmStats.aktywne;
+$('s8').textContent=_crmStats.konwersja+'%';
+$('s9').textContent=_casesStats.aktywne;
+// ── ANALITYKA SPRAW (z CS, bez server call) ──
+if(CS.length){
+  var _prawMap={},_typMap={};
+  CS.forEach(function(c){
+    if((c['Stan']||'').toLowerCase().indexOf('zakon')>=0)return;
+    var p=(c['Prawnik']||'brak').trim(),t=(c['Rodzaj']||'Inna').trim();
+    _prawMap[p]=(_prawMap[p]||0)+1;_typMap[t]=(_typMap[t]||0)+1;
+  });
+  var _el=$('csAnalBox');if(_el){
+    var _mxP=Math.max.apply(null,Object.values(_prawMap))||1;
+    var _mxT=Math.max.apply(null,Object.values(_typMap))||1;
+    var _hp='<div style="font-size:.72rem;font-weight:700;color:var(--text2);margin-bottom:6px">Obciążenie prawników</div>';
+    Object.keys(_prawMap).sort(function(a,b){return _prawMap[b]-_prawMap[a];}).forEach(function(p){
+      var pc=Math.max((_prawMap[p]/_mxP)*100,6);
+      _hp+='<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">'
+        +'<div style="min-width:70px;font-size:.68rem;text-align:right;color:var(--text2)">'+e(sN(p))+'</div>'
+        +'<div style="flex:1;background:rgba(255,255,255,.04);border-radius:3px;height:16px;position:relative">'
+        +'<div style="width:'+pc+'%;height:100%;background:var(--acc);border-radius:3px;display:flex;align-items:center;justify-content:flex-end;padding-right:4px"><span style="font-size:.6rem;color:#fff;font-weight:700">'+_prawMap[p]+'</span></div>'
+        +'</div></div>';
+    });
+    var _ht='<div style="font-size:.72rem;font-weight:700;color:var(--text2);margin-bottom:6px;margin-top:10px">Sprawy wg typu</div>';
+    Object.keys(_typMap).sort(function(a,b){return _typMap[b]-_typMap[a];}).forEach(function(t){
+      var pc=Math.max((_typMap[t]/_mxT)*100,6);
+      _ht+='<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">'
+        +'<div style="min-width:90px;font-size:.64rem;text-align:right;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+e(t.replace('Sprawa ',''))+'</div>'
+        +'<div style="flex:1;background:rgba(255,255,255,.04);border-radius:3px;height:14px;position:relative">'
+        +'<div style="width:'+pc+'%;height:100%;background:var(--teal);border-radius:3px;display:flex;align-items:center;justify-content:flex-end;padding-right:4px"><span style="font-size:.58rem;color:#fff;font-weight:700">'+_typMap[t]+'</span></div>'
+        +'</div></div>';
+    });
+    _el.innerHTML=_hp+_ht;
+  }
+}
+var open=A.filter(function(z){return(z['Status']||'').toLowerCase()!=='zrobione';});
+var upProc=open.filter(function(z){var k=(z['Kategoria']||'').toLowerCase();return k.indexOf('procesowy')>=0&&k.indexOf('nie')<0;}).sort(function(a,b){return new Date(a['Termin']||'2099-12-31')-new Date(b['Termin']||'2099-12-31');});
+var upRozpr=open.filter(function(z){return (z['Kategoria']||'').toLowerCase().indexOf('rozprawa')>=0&&!_rozprPast_(z);}).sort(function(a,b){var da=new Date(a['Termin']||'2099-12-31'),db=new Date(b['Termin']||'2099-12-31');return da-db||(a['Godzina']||'').localeCompare(b['Godzina']||'');});
+var ua=$('upArea');ua.innerHTML='';
+function _upRow_(z,showCat){var dl=DL(z['Termin']);return'<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--brd);cursor:pointer;" onclick="openTaskView('+z.rowNumber+')">'+'<span class="dl '+dl.cls+'" style="min-width:52px;text-align:center">'+dl.text+'</span>'+(z['Godzina']?'<span style="font-size:.7rem;color:var(--orn);font-weight:700;min-width:32px">'+e(z['Godzina'])+'</span>':'')+'<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+e(z['Klient_Sprawa']||'')+'</div><div style="font-size:.7rem;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+e(z['Rodzaj_Czynnosci']||'')+'</div></div>'+avaHtml(z['Osoba odpowiedzialna'],22)+(z['Osoba_2']?avaHtml(z['Osoba_2'],22):'')+'</div>';}
+if(upProc.length){ua.innerHTML+='<div style="font-size:.68rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;padding:6px 0 2px">Terminy procesowe</div>';upProc.slice(0,5).forEach(function(z){ua.innerHTML+=_upRow_(z);});}
+if(upRozpr.length){ua.innerHTML+='<div style="font-size:.68rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;padding:10px 0 2px">Najbliższe rozprawy</div>';upRozpr.slice(0,3).forEach(function(z){ua.innerHTML+=_upRow_(z);});}
+if(!upProc.length&&!upRozpr.length)ua.innerHTML='<div class="text-center text-muted py-3" style="font-size:.78rem">Brak nadchodzących terminów</div>';}
+// [v12] stary rBC usunięty — Chart.js w inject);}
+
+// ═══ CALENDAR ═══
+var MP=['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
+function calN(d){cM+=d;if(cM>11){cM=0;cY++;}if(cM<0){cM=11;cY--;}rCal();}function calNow(){var n=new Date();cY=n.getFullYear();cM=n.getMonth();rCal();}
+function rCal(){$('calT').textContent=MP[cM]+' '+cY;var g=$('calG');g.innerHTML='';['Pn','Wt','\u015ar','Cz','Pt','Sb','Nd'].forEach(function(d){g.innerHTML+='<div style="background:var(--pri);color:#fff;text-align:center;padding:5px;font-size:.72rem;font-weight:600">'+d+'</div>';});var f=new Date(cY,cM,1),lD=new Date(cY,cM+1,0).getDate(),sd=(f.getDay()+6)%7,td=new Date();td.setHours(0,0,0,0);for(var i=0;i<sd;i++)g.innerHTML+='<div style="background:#f8f9fc;min-height:80px"></div>';var map={};A.filter(function(z){return(z['Status']||'').toLowerCase()!=='zrobione';}).forEach(function(z){var t=z['Termin'];if(!t)return;try{var d=new Date(t);if(isNaN(d))return;var k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!map[k])map[k]=[];map[k].push(z);}catch(x){}});for(var d=1;d<=lD;d++){var k=cY+'-'+String(cM+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');var isT=new Date(cY,cM,d).getTime()===td.getTime();var evts=map[k]||[];var catCol=function(z){var ka=(z['Kategoria']||'').toLowerCase();if(ka.indexOf('rozprawa')>=0)return'var(--orn)';if(ka.indexOf('procesowy')>=0&&ka.indexOf('nie')<0)return'var(--grn)';if(ka.indexOf('nieprocesowy')>=0)return'var(--acc)';return'var(--mut)';};g.innerHTML+='<div style="background:var(--card);min-height:80px;padding:3px;'+(isT?'background:#eef2ff;border:2px solid var(--acc);':'border:1px solid #f0f0f0;')+'"><div style="font-weight:800;font-size:.76rem;margin-bottom:2px">'+d+(evts.length?' <span style="font-size:.62rem;color:var(--acc);font-weight:400">('+evts.length+')</span>':'')+'</div>'+evts.slice(0,3).map(function(z){return'<div style="background:'+catCol(z)+';color:#fff;border-radius:3px;padding:1px 4px;margin-bottom:2px;font-size:.64rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;line-height:1.4" onclick="openTaskView('+z.rowNumber+')" title="'+e(z['Klient_Sprawa']||'')+'">'+(z['Godzina']?'<b>'+e(z['Godzina'])+'</b> ':'')+e((z['Klient_Sprawa']||'').substring(0,18))+'</div>';}).join('')+(evts.length>3?'<div style="font-size:.6rem;color:var(--mut)">+'+(evts.length-3)+' więcej</div>':'')+'</div>';}var tot=sd+lD,rem=tot%7===0?0:7-(tot%7);for(var i=0;i<rem;i++)g.innerHTML+='<div style="background:#f8f9fc;min-height:80px"></div>';}
+
+// ═══ HEARINGS ═══
+function loadHear(){var fp=$('hrP').value,fm=$('hrM').value;var filters={};if(fp)filters.prawnik=fp;if(fm)filters.miesiac=fm;google.script.run.withSuccessHandler(function(hrs){var el=$('hrArea');var now=new Date();now.setHours(0,0,0,0);hrs=(hrs||[]).filter(function(r){var d=new Date(r['Termin']);if(isNaN(d))return true;d.setHours(0,0,0,0);return d>=now;});if(!hrs.length){el.innerHTML='<div class="text-center text-muted py-4">Brak nadchodzących rozpraw</div>';return;}var h='<table class="hr-tbl"><thead><tr><th>Data</th><th>Godz.</th><th>Klient / Sprawa</th><th>Miejsce</th><th>Prawnik</th><th></th></tr></thead><tbody>';hrs.forEach(function(r){var dl=DL(r['Termin']);var cls=dl.days<=0?'urgent':(dl.days<=3?'soon':'');var conf=(r['Potwierdzone przyjęcie zadania']||'').trim();h+='<tr class="'+cls+'" style="cursor:pointer" onclick="openTaskView('+r.rowNumber+')"><td><b>'+e(r['Termin']||'')+'</b><br><span class="dl '+dl.cls+'" style="font-size:.7rem">'+dl.text+'</span></td><td><b>'+e(r['Godzina']||'—')+'</b></td><td><b>'+e(r['Klient_Sprawa']||'')+'</b><br><span style="font-size:.6rem;color:var(--text2)">'+e(r['ID_Zadania']||'')+(r['ID_Sprawy']?' · '+e(r['ID_Sprawy']):'')+'</span></td><td style="font-size:.7rem">'+e(r['Miejsce']||'—')+'</td><td>'+avaHtml(r['Osoba odpowiedzialna'],24)+'</td><td>'+sB(r['Status'])+' '+(conf?'🤝':'⏳')+'</td></tr>';});h+='</tbody></table>';el.innerHTML=h;}).getHearings(filters);}
+
+// ═══ TASK VIEW CARD ═══
+function closeTaskDrawer(){$('taskDrawer').style.transform='translateX(100%)';$('drawerBd').style.display='none';document.body.style.overflow='';tvData=null;}
+function openTaskView(rn){tvData=null;var cached=A.find(function(t){return t.rowNumber===rn;});if(cached){$('tdT').textContent=(cached['ID_Zadania']||'')+' — '+(cached['Klient_Sprawa']||'');var dl=DL(cached['Termin']);$('tdB').innerHTML='<div style="border:1px solid var(--brd);border-radius:var(--r);padding:12px"><div style="font-size:1rem;font-weight:800">'+e(cached['Klient_Sprawa']||'')+'</div><div style="font-size:.8rem;color:var(--text2)">'+e(cached['Rodzaj_Czynnosci']||'')+'</div><div style="margin-top:6px"><span class="dl '+dl.cls+'">'+dl.text+'</span> '+sB(cached['Status'])+' '+avaHtml(cached['Osoba odpowiedzialna'],24)+'</div></div><div class="text-center py-2" style="font-size:.7rem;color:var(--mut)">⏳ Ładuję szczegóły...</div>';}else{$('tdT').textContent='⏳';$('tdB').innerHTML='<div class="text-center py-4">⏳</div>';}$('tdF').innerHTML='';$('taskDrawer').style.transform='translateX(0)';$('drawerBd').style.display='block';document.body.style.overflow='hidden';
+google.script.run.withSuccessHandler(function(data){if(!data||!data.task){$('tdB').innerHTML='?';return;}tvData=data;var t=data.task;$('tdT').textContent=t['ID_Zadania']+' — '+(t['Klient_Sprawa']||'');var conf=(t['Potwierdzone przyjęcie zadania']||'').trim();var dl=DL(t['Termin']);
+var h='<div style="border:1px solid var(--brd);border-radius:var(--r);padding:12px"><div style="display:flex;justify-content:space-between;align-items:start;gap:8px"><div><div style="font-size:1rem;font-weight:800">'+e(t['Klient_Sprawa']||'')+'</div><div style="font-size:.8rem;color:var(--text2)">'+e(t['Rodzaj_Czynnosci']||'')+'</div></div><div style="display:flex;gap:4px;align-items:center">'+sB(t['Status'])+' '+avaHtml(t['Osoba odpowiedzialna'],24)+(t['Osoba_2']?' '+avaHtml(t['Osoba_2'],24):'')+' </div></div>';
+h+='<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:.76rem"><span class="dl '+dl.cls+'">'+dl.text+'</span>';
+if(t['Godzina'])h+='<span>🕐 '+e(t['Godzina'])+'</span>';
+h+='<span>'+catIcon(t['Kategoria'])+' '+e(t['Kategoria']||'')+'</span>';
+if(t['Miejsce'])h+='<span>📍 '+e(t['Miejsce'])+'</span>';
+if(t['ID_Sprawy'])h+='<span class="chip chip-case">'+e(t['ID_Sprawy'])+'</span>';
+if(t['Uwagi_Linki']){var _uw=t['Uwagi_Linki']||'';var _um=_uw.match(/(https?:\/\/[^\s|]+)/);if(_um){var _ut=_uw.replace(_um[0],'').replace(/\|\s*$/,'').replace(/^\s*\|\s*/,'').trim();h+='<div style="margin-top:6px;display:flex;align-items:center;gap:8px;font-size:.78rem">';if(_ut)h+='<span style="color:var(--text2)">'+e(_ut.substring(0,80))+'</span>';h+='<a href="'+e(_um[0].trim())+'" target="_blank" class="btn btn-sm" style="background:var(--teal);color:#fff;font-size:.72rem;padding:2px 10px;border-radius:6px;text-decoration:none;flex-shrink:0">📄 Otwórz plik</a></div>';}else{h+='<div style="margin-top:4px;font-size:.76rem;color:var(--text2)">'+e(_uw.substring(0,150))+'</div>';}}
+h+='</div><div style="margin-top:6px;font-size:.88rem">'+(!conf?'<span style="color:var(--orn)">⏳ Nie potwierdzone</span>':'<span style="color:var(--grn)">🤝 '+e(conf)+'</span>');
+// Pismo wysłane (procesowe)
+var isProcKat=(t['Kategoria']||'').toLowerCase().indexOf('procesowy')>=0&&(t['Kategoria']||'').toLowerCase().indexOf('nie')<0;
+var pismoVal=(t['Pismo_Wyslane']||'').trim();
+if(isProcKat){
+  h+=pismoVal
+    ?'<span style="margin-left:12px;color:var(--grn);font-weight:600">📨 Pismo wysłane · '+e(pismoVal)+'</span>'
+    :'<span style="margin-left:12px;color:var(--red);font-weight:600">📝 Pismo NIE wysłane</span>';
+}
+h+='</div></div>';
+// Checklist
+var subs=data.subtasks||[];var done=subs.filter(function(s){return s.zrobione;}).length;var pct=subs.length?Math.round((done/subs.length)*100):0;
+h+='<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:.7rem;font-weight:700;color:var(--text2)">Checklist ('+done+'/'+subs.length+')</span><button class="btn btn-sm" style="font-size:.6rem;padding:1px 5px;background:var(--acc);color:#fff;border-radius:4px;" onclick="addSubPrompt()">+</button></div>';
+if(subs.length)h+='<div style="background:#e2e8f0;border-radius:3px;height:4px;margin:3px 0"><div style="background:var(--grn);height:100%;border-radius:3px;width:'+pct+'%"></div></div>';
+subs.forEach(function(s){h+='<div class="sub-item"><input type="checkbox" '+(s.zrobione?'checked':'')+' onchange="toggleSub('+s.rowNumber+')"> <span style="'+(s.zrobione?'text-decoration:line-through;color:var(--mut)':'')+'">'+e(s.tresc)+'</span></div>';});h+='</div>';
+// Notes
+var notes=data.notes||[];h+='<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:.7rem;font-weight:700;color:var(--text2)">Notatki ('+notes.length+')</span><button class="btn btn-sm" style="font-size:.6rem;padding:1px 5px;background:var(--vio);color:#fff;border-radius:4px;" onclick="addNoteForTask()">+</button></div>';
+notes.forEach(function(n){h+='<div style="font-size:.7rem;padding:3px 0;border-bottom:2px solid #e2e5e9"><b>'+e(n['Tytul']||'')+'</b> — '+e((n['Tresc']||'').substring(0,80))+'<span style="font-size:.72rem;color:#aaa"> · '+e(n['Data']||'')+'</span></div>';});h+='</div>';
+// History
+var hist=data.history||[];h+='<div style="margin-top:10px"><span style="font-size:.7rem;font-weight:700;color:var(--text2)">Historia</span>';
+hist.slice(0,5).forEach(function(ev){h+='<div style="font-size:.64rem;padding:2px 0;color:var(--text2)">'+e(ev.date)+' · '+e(sN(ev.user))+' · <b>'+e(ev.action)+'</b></div>';});h+='</div>';
+$('tdB').innerHTML=h;
+var isDone=(t['Status']||'').toLowerCase()==='zrobione';var gc=gcalUrl(t);
+var isProcFooter=(t['Kategoria']||'').toLowerCase().indexOf('procesowy')>=0&&(t['Kategoria']||'').toLowerCase().indexOf('nie')<0;
+var pismoFooter=(t['Pismo_Wyslane']||'').trim();
+$('tdF').innerHTML='<div class="d-flex gap-2 flex-wrap">'
++'<button class="btn btn-sm btn-outline-secondary" style="font-size:.76rem;" onclick="closeTaskDrawer();oE('+rn+')">✏️ Edytuj</button>'
++(!isDone?'<button class="btn btn-sm" style="background:var(--grn);color:#fff;font-size:.76rem;" onclick="closeTaskDrawer();cD('+rn+')">✓ Zrobione</button>':'')
++(isProcFooter?'<button class="btn btn-sm" style="background:'+(pismoFooter?'var(--mut)':'#2563eb')+';color:#fff;font-size:.76rem;" onclick="togglePismo('+rn+')">'+(pismoFooter?'📝 Cofnij':'📨 Pismo wysłane')+'</button>':'')
++'<button class="btn btn-sm btn-outline-secondary" style="font-size:.76rem;" onclick="doDup('+rn+')">📋 Duplikuj</button>'
++(!conf?'<button class="btn btn-sm" style="background:var(--teal);color:#fff;font-size:.76rem;" onclick="doConfirm('+rn+')">✋ Potwierdź</button>':'')
++(gc?'<a href="'+gc+'" target="_blank" class="btn btn-sm btn-outline-secondary" style="font-size:.76rem;">📅</a>':'')
++'<button class="btn btn-sm" style="background:var(--vio);color:#fff;font-size:.76rem;" onclick="doAiNS(\''+e(t['ID_Zadania'])+'\','+rn+')">🤖 AI</button>'
++'<button class="btn btn-sm btn-outline-danger" style="font-size:.76rem;" onclick="doDeleteTask('+rn+')">🗑️</button>'
++'</div>';
+}).getTaskFullCard(rn);}
+
+function addSubPrompt(){if(!tvData)return;var tr=prompt('Nowy punkt:');if(!tr)return;google.script.run.withSuccessHandler(function(){openTaskView(tvData.task.rowNumber);}).addSubtask(tvData.task['ID_Zadania'],tr);}
+function toggleSub(rn){google.script.run.withSuccessHandler(function(){if(tvData)openTaskView(tvData.task.rowNumber);}).toggleSubtask(rn);}
+function addNoteForTask(){if(!tvData)return;$('nR').value='';$('nLid').value='';$('nTid').value=tvData.task['ID_Zadania'];$('nTt').value='';$('nTr').value='';$('nmT').textContent='📝 '+tvData.task['ID_Zadania'];$('bDelN').style.display='none';bsS('noteM');}
+function doConfirm(rn){google.script.run.withSuccessHandler(function(){toast('✋','success');openTaskView(rn);}).confirmTask(rn);}
+function doDup(rn){google.script.run.withSuccessHandler(function(id){toast('📋 '+id,'success');closeTaskDrawer();reload();}).duplicateTask(rn);}
+function doDeleteTask(rn){if(!confirm('Na pewno usunąć to zadanie? Tej operacji nie można cofnąć.'))return;closeTaskDrawer();toast('🗑️ Usuwam...','');google.script.run.withSuccessHandler(function(){toast('🗑️ Usunięto','success');reload();}).withFailureHandler(function(err){toast('Błąd: '+err,'error');}).deleteTask(rn);}
+function togglePismo(rn){toast('📨 Zmieniam...','');google.script.run.withSuccessHandler(function(val){toast(val?'📨 Pismo oznaczone jako wysłane':'📝 Cofnięto','success');reload();}).withFailureHandler(function(err){toast('Błąd: '+err,'error');}).togglePismoWyslane(rn);}
+function doAiNS(tid,rn){toast('🤖 Analizuję...','');google.script.run.withSuccessHandler(function(r){if(r.error){toast(r.error,'error');return;}var msg='Sugerowane kroki:\n';if(r.steps)r.steps.forEach(function(s,i){msg+=(i+1)+'. '+s+'\n';});if(r.uwaga)msg+='\n⚠️ '+r.uwaga;alert(msg);}).aiNextSteps(tid,rn);}
+
+// ═══ EDIT/ADD ═══
+function oE(rn){var z=A.find(function(t){return t.rowNumber===rn;});if(!z&&tvData)z=tvData.task;if(!z)return;$('eR').value=rn;$('eId').textContent=z['ID_Zadania']||'';$('eK').value=z['Kategoria']||'';var tv=z['Termin']||'';try{var td=new Date(tv);if(!isNaN(td))tv=td.getFullYear()+'-'+String(td.getMonth()+1).padStart(2,'0')+'-'+String(td.getDate()).padStart(2,'0');}catch(x){}$('eT').value=tv;$('eH').value=z['Godzina']||'';$('ePr').value=z['Priorytet']||'Średni';$('eS').value=z['Status']||'Niezrobione';$('eOs').value=z['Osoba odpowiedzialna']||'';$('eOs2').value=z['Osoba_2']||'';$('eKl').value=z['Klient_Sprawa']||'';$('eCz').value=z['Rodzaj_Czynnosci']||'';$('eMi').value=z['Miejsce']||'';$('eSp').value=z['ID_Sprawy']||'';bsS('editM');}
+function doEdit(){var rn=parseInt($('eR').value);if(!rn)return;var expectedId=$('eId').textContent||'';bsH('editM');google.script.run.withSuccessHandler(function(){toast('💾','success');reload();}).withFailureHandler(function(err){toast('Błąd: '+err.message,'error');}).editTask(rn,{_expectedId:expectedId,Kategoria:$('eK').value,Termin:$('eT').value,Godzina:$('eH').value,Priorytet:$('ePr').value,Status:$('eS').value,'Osoba odpowiedzialna':$('eOs').value,'Osoba_2':$('eOs2').value,Klient_Sprawa:$('eKl').value,Rodzaj_Czynnosci:$('eCz').value,Miejsce:$('eMi').value,ID_Sprawy:$('eSp').value});}
+function doAdd(){var k=$('aK').value,t=$('aT').value,kl=$('aKl').value;if(!k||(!t&&k!=='Termin oczekujący')||!kl){toast('Wypełnij!','warning');return;}bsH('addM');google.script.run.withSuccessHandler(function(id){toast('✅ '+id,'success');window._pendingOpenTaskId=id;reload();}).addTask({Kategoria:k,Termin:t,Klient:kl,Czynnosc:$('aCz').value,Osoba:$('aOs').value,Osoba2:$('aOs2').value,Miejsce:$('aMi').value,Uwagi:'',Priorytet:$('aPr').value,Sprawa:$('aSp').value,Godzina:$('aH').value});}
+function cD(rn){cR=rn;bsS('confM');}
+
+// ═══ TICKETS ═══
+function openTicketM(){$('ticTyt').value='';$('ticOp').value='';bsS('ticketM');}
+function doAddTicket(){var tyt=$('ticTyt').value;if(!tyt){toast('Tytuł!','warning');return;}bsH('ticketM');google.script.run.withSuccessHandler(function(id){toast('🎫 '+id,'success');loadTickets();}).addTicket({Tytul:tyt,Opis:$('ticOp').value,Odbiorca:$('ticOdb').value,Priorytet:$('ticPri').value,Termin:$('ticTerm').value,Sprawa:$('ticSp').value});}
+function loadTickets(){var fs=$('ticFS').value;google.script.run.withSuccessHandler(function(ts){var el=$('ticList');el.innerHTML='';if(!ts||!ts.length){el.innerHTML='<div class="text-center text-muted py-4">Brak</div>';return;}ts.forEach(function(t){el.innerHTML+='<div class="tc" style="border-left-color:'+(t['Priorytet']==='Wysoki'?'var(--red)':'var(--orn)')+'"><div style="display:flex;justify-content:space-between"><div><div style="font-size:.5rem;color:#aaa">'+e(t['ID_Ticketu']||'')+'</div><b>'+e(t['Tytul']||'')+'</b></div><span style="font-size:.6rem;color:'+(t['Status']==='Zamknięty'?'var(--grn)':'var(--orn)')+'">'+e(t['Status']||'')+'</span></div><div style="font-size:.68rem;color:var(--text2)">'+e((t['Opis']||'').substring(0,60))+'</div><div style="font-size:.6rem;color:var(--text2);margin-top:2px">'+e(sN(t['Zlecajacy']))+' → '+e(sN(t['Odbiorca']))+(t['Termin']?' · '+e(t['Termin']):'')+'</div>'+(t['Status']!=='Zamknięty'?'<div style="margin-top:3px"><button class="btn btn-sm btn-outline-secondary" style="font-size:.72rem;padding:1px 4px;" onclick="event.stopPropagation();chgTic('+t.rowNumber+',\'W realizacji\')">▶</button> <button class="btn btn-sm btn-outline-success" style="font-size:.72rem;padding:1px 4px;" onclick="event.stopPropagation();chgTic('+t.rowNumber+',\'Zamknięty\')">✓</button></div>':'')+'</div>';});}).getTickets(fs?{status:fs}:null);}
+function chgTic(rn,ns){google.script.run.withSuccessHandler(function(){toast('🎫','success');loadTickets();}).changeTicketStatus(rn,ns);}
+
+// ═══ NOTES ═══
+function loadNotes(){google.script.run.withSuccessHandler(function(n){N=n||[];rNotes();}).getNotes('');}
+function rNotes(){var q=($('nS').value||'').toLowerCase();var f=N;if(q)f=N.filter(function(n){return((n['Tytul']||'')+(n['Tresc']||'')).toLowerCase().indexOf(q)>=0;});$('nL').innerHTML='';f.forEach(function(n){$('nL').innerHTML+='<div class="tc" style="border-left-color:var(--vio);cursor:pointer" onclick="openNote(N.find(function(x){return x.rowNumber==='+n.rowNumber+'}))" ><b>'+e(n['Tytul']||'')+'</b><div style="font-size:.68rem;color:var(--text2)">'+e((n['Tresc']||'').substring(0,80))+'</div><div style="font-size:.68rem;color:#aaa">'+e(n['Data']||'')+' · '+e(sN(n['Autor']))+'</div></div>';});}
+function openNote(ex){var isE=!!ex;$('nmT').textContent=isE?'✏️':'📝';$('bDelN').style.display=isE?'':'none';$('nR').value=isE?ex.rowNumber:'';$('nLid').value=isE?(ex['ID_Leada']||''):'';$('nTid').value=isE?(ex['ID_Zadania']||''):'';$('nTt').value=isE?(ex['Tytul']||''):'';$('nTr').value=isE?(ex['Tresc']||''):'';$('nTg').value=isE?(ex['Tagi']||''):'';$('nSp').value=isE?(ex['ID_Sprawy']||''):'';bsS('noteM');}
+function doSaveNote(){var tt=$('nTt').value;if(!tt){toast('Tytuł!','warning');return;}var rn=$('nR').value;var lid=$('nLid').value;bsH('noteM');if(rn){google.script.run.withSuccessHandler(function(){toast('📝','success');loadNotes();if(tvData)openTaskView(tvData.task.rowNumber);if(lid&&lvData)openLV(lid);}).editNote(parseInt(rn),{Tytul:tt,Tresc:$('nTr').value,Tagi:$('nTg').value,ID_Sprawy:$('nSp').value,ID_Leada:lid});}else{google.script.run.withSuccessHandler(function(id){toast('📝 '+id,'success');loadNotes();if(tvData)openTaskView(tvData.task.rowNumber);if(lid&&lvData)openLV(lid);}).addNote({Klient:'',TaskId:$('nTid').value||'',Tytul:tt,Tresc:$('nTr').value,Tagi:$('nTg').value,Sprawa:$('nSp').value,LeadId:lid});}}
+function doDelNote(){var rn=$('nR').value;if(!rn||!confirm('Usunąć?'))return;bsH('noteM');google.script.run.withSuccessHandler(function(){toast('🗑️','success');loadNotes();}).deleteNote(parseInt(rn));}
+
+// ═══ AI CHAT ═══
+function toggleAI(){$('aiPanel').classList.toggle('open');}
+function sendAI(){var q=$('aiQ').value;if(!q)return;var deep=$('aiDeep').checked;$('aiQ').value='';$('aiMsgs').innerHTML+='<div class="ai-msg user"><div class="ai-bub">'+e(q)+(deep?' <span style="font-size:.7rem;opacity:.6">🕵️ Deep</span>':'')+'</div></div><div class="ai-msg bot" id="aiTyping"><div class="ai-bub">'+(deep?'🕵️ Nurkuję w plikach...':'⏳')+'</div></div>';$('aiMsgs').scrollTop=$('aiMsgs').scrollHeight;var ctx=$('aiCtx').value||'';var ctxType='',ctxId='';if(ctx.indexOf('case:')===0){ctxType='case';ctxId=ctx.replace('case:','');}
+google.script.run.withSuccessHandler(function(r){var el=$('aiTyping');if(el)el.remove();$('aiMsgs').innerHTML+='<div class="ai-msg bot"><div class="ai-bub">'+e(r.answer||'?').replace(/\n/g,'<br>')+'</div></div>';$('aiMsgs').scrollTop=$('aiMsgs').scrollHeight;}).aiChat(q,ctxType,ctxId,deep);}
+
+// ═══ CRM (compact) ═══
+function loadCrm(){google.script.run.withSuccessHandler(function(leads){CL=leads||[];rCrm();}).getLeads();}
+function setCrmV(v){crmV=v;$('crmPipe').style.display=v==='pipe'?'':'none';$('crmList').style.display=v==='list'?'':'none';$('crmBP').classList.toggle('active',v==='pipe');$('crmBL').classList.toggle('active',v==='list');rCrm();}
+function getCrmF(){var q=($('crmSrch').value||'').toLowerCase(),fk=$('crmFK').value,fst=$('crmFSt').value,fp=$('crmFP').value;return CL.filter(function(l){if(fk&&(l['Kategoria_Leada']||'')!==fk)return false;if(fst&&(l['Status']||'')!==fst)return false;if(fp&&(l['Przypisany_Do']||'').trim()!==fp)return false;if(q&&((l['ID_Leada']||'')+(l['Nazwa_Leada']||'')).toLowerCase().indexOf(q)<0)return false;return true;});}
+function rCrm(){if(crmV==='pipe')rCrmPipe();else rCrmList();}
+function rCrmPipe(){var leads=getCrmF();var sts=['Nowy','Kontakt','Wysłana oferta','Negocjacje','Podpisana umowa','Odmowa'];var el=$('crmPipe');el.innerHTML='';sts.forEach(function(st){var col=document.createElement('div');col.className='kc';var stL=leads.filter(function(l){return(l['Status']||'')===st;});col.innerHTML='<div class="kch"><span style="color:'+(stCol[st]||'var(--mut)')+'">●</span> '+e(st)+' <span style="font-size:.6rem;color:var(--mut);font-weight:400">'+stL.length+'</span></div>';var cards=document.createElement('div');cards.className='kcs dz';cards.dataset.status=st;cards.addEventListener('dragover',function(ev){ev.preventDefault();cards.classList.add('dov');});cards.addEventListener('dragleave',function(){cards.classList.remove('dov');});cards.addEventListener('drop',function(ev){ev.preventDefault();cards.classList.remove('dov');var rn=parseInt(ev.dataTransfer.getData('text/plain'));if(rn)google.script.run.withSuccessHandler(function(){toast('✓','success');loadCrm();}).changeLeadStatus(rn,st);});stL.forEach(function(l){var cd=document.createElement('div');cd.className='kcard';cd.draggable=true;cd.innerHTML='<div style="display:flex;justify-content:space-between;align-items:start"><b>'+e(l['Nazwa_Leada']||'')+'</b>'+avaHtml(l['Przypisany_Do'],16)+'</div><div style="font-size:.72rem;color:var(--text2)">'+e(l['Kategoria_Leada']||'')+'</div>';cd.addEventListener('dragstart',function(ev){ev.dataTransfer.setData('text/plain',l.rowNumber);});cd.addEventListener('click',function(){openLV(l['ID_Leada']);});cards.appendChild(cd);});col.appendChild(cards);el.appendChild(col);});}
+function rCrmList(){var leads=getCrmF();$('crmList').innerHTML='';leads.forEach(function(l){$('crmList').innerHTML+='<div class="tc" style="border-left-color:'+(stCol[l['Status']]||'var(--mut)')+'" onclick="openLV(\''+e(l['ID_Leada'])+'\')"><div style="display:flex;justify-content:space-between"><div><span style="font-size:.5rem;color:#aaa">'+e(l['ID_Leada'])+'</span><div style="font-weight:700">'+e(l['Nazwa_Leada']||'')+'</div></div><span style="font-size:.6rem;color:'+(stCol[l['Status']]||'var(--mut)')+'">'+e(l['Status']||'')+'</span></div><div style="font-size:.64rem;color:var(--text2)">'+e(l['Kategoria_Leada']||'')+' · '+e(sN(l['Przypisany_Do']))+'</div></div>';});}
+
+// LEAD VIEW
+function openLV(leadId){lvData=null;var cached=CL.find(function(l){return l['ID_Leada']===leadId;});if(cached){$('lvT').textContent=cached['ID_Leada']+' — '+cached['Nazwa_Leada'];$('lvSub').innerHTML=(cached['Email']?e(cached['Email'])+' ':'')+(cached['Telefon']?'· '+e(cached['Telefon']):'');$('lvB').innerHTML='<div style="font-size:.76rem">'+e(cached['Kategoria_Leada']||'')+' · '+e(cached['Status']||'')+(cached['Bank']?' · '+e(cached['Bank']):'')+'</div><div class="text-center py-2" style="font-size:.7rem;color:var(--mut)">⏳ Ładuję szczegóły...</div>';}else{$('lvT').textContent='⏳';$('lvB').innerHTML='⏳';}bsS('leadV');google.script.run.withSuccessHandler(function(data){if(!data||!data.lead){$('lvB').innerHTML='?';return;}lvData=data;var l=data.lead;$('lvT').textContent=l['ID_Leada']+' — '+l['Nazwa_Leada'];$('lvSub').innerHTML=(l['Email']?e(l['Email'])+' ':'')+(l['Telefon']?'· '+e(l['Telefon']):'');$('lvStatus').value=l['Status']||'Nowy';document.querySelectorAll('.lv-tab').forEach(function(t){t.classList.remove('active');});document.querySelector('.lv-tab').classList.add('active');lvRenderTab('info');$('lvF').innerHTML='<div class="d-flex gap-2 flex-wrap"><button class="btn btn-sm btn-outline-secondary" style="font-size:.68rem;" onclick="openConM(\''+e(l['ID_Leada'])+'\')">📞 Kontakt</button><button class="btn btn-sm btn-outline-secondary" style="font-size:.68rem;" onclick="addNoteForLead(\''+e(l['ID_Leada'])+'\')">📝 Notatka</button><button class="btn btn-sm btn-outline-secondary" style="font-size:.68rem;" onclick="addTaskForLead(\''+e(l['ID_Leada'])+'\',\''+e(l['Nazwa_Leada'])+'\')">📋 Zadanie</button><button class="btn btn-sm btn-outline-secondary" style="font-size:.68rem;" onclick="bsH(\'leadV\');openLeadM(CL.find(function(x){return x[\'ID_Leada\']===\''+e(l['ID_Leada'])+'\'}))">✏️ Edytuj</button></div>';}).getLeadFullCard(leadId);}
+function lvTab(tab){lvActiveTab=tab;document.querySelectorAll('.lv-tab').forEach(function(t,i){t.classList.toggle('active',['info','contacts','notes','tasks','emails'][i]===tab);});lvRenderTab(tab);}
+function lvRenderTab(tab){if(!lvData)return;var l=lvData.lead,k=lvData.kpi,lid=l['ID_Leada'],h='';
+if(tab==='info'){h='<div class="row g-2 mb-2"><div class="col-3"><div class="kpi-card"><div class="kv">'+k.dniWPipeline+'</div><div class="kl">Dni</div></div></div><div class="col-3"><div class="kpi-card"><div class="kv">'+k.liczbaKontaktow+'</div><div class="kl">Kontakty</div></div></div><div class="col-3"><div class="kpi-card"><div class="kv">'+(k.ostatniKontakt!==null?k.ostatniKontakt+'d':'—')+'</div><div class="kl">Ost.</div></div></div><div class="col-3"><div class="kpi-card"><div class="kv">'+k.liczbaMaili+'</div><div class="kl">Maile</div></div></div></div><div style="font-size:.76rem">'+e(l['Kategoria_Leada']||'')+(l['Bank']?' · '+e(l['Bank']):'')+(l['Kwota_Roszczenia']?' · '+e(l['Kwota_Roszczenia']):'')+'<br>Źródło: '+e(l['Zrodlo']||'')+' · '+e(sN(l['Przypisany_Do'])||'—')+'</div>'+(l['Opis_Sprawy']?'<div style="margin-top:4px;border-left:2px solid var(--acc);padding-left:8px;font-size:.74rem;color:var(--text2)">'+e(l['Opis_Sprawy'])+'</div>':'')+(l['Uwagi']?'<div style="margin-top:4px;font-size:.72rem;color:var(--text2)"><b>Uwagi:</b> '+e(l['Uwagi'])+'</div>':'');}
+else if(tab==='contacts'){h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-size:.72rem;font-weight:700;color:var(--text2)">Kontakty ('+lvData.contacts.length+')</span><button class="btn btn-sm" style="font-size:.6rem;background:var(--orn);color:#fff;border-radius:4px;padding:1px 6px;" onclick="openConM(\''+e(lid)+'\')">+ Kontakt</button></div>';lvData.contacts.forEach(function(c){h+='<div style="padding:5px 0;border-bottom:2px solid #e2e5e9;font-size:.72rem"><div style="display:flex;justify-content:space-between"><b>'+e(c['Typ']||'')+'</b><span style="font-size:.72rem;color:#aaa">'+e(c['Data']||'')+(c['Osoba']?' · '+e(sN(c['Osoba'])):'')+'</span></div><div style="color:var(--text2);margin-top:2px">'+e(c['Tresc']||'')+'</div></div>';});}
+else if(tab==='notes'){h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-size:.72rem;font-weight:700;color:var(--text2)">Notatki ('+lvData.notes.length+')</span><button class="btn btn-sm" style="font-size:.6rem;background:var(--vio);color:#fff;border-radius:4px;padding:1px 6px;" onclick="addNoteForLead(\''+e(lid)+'\')">+ Notatka</button></div>';lvData.notes.forEach(function(n){h+='<div style="padding:5px 0;border-bottom:2px solid #e2e5e9;font-size:.72rem"><div style="display:flex;justify-content:space-between"><b>'+e(n['Tytul']||'')+'</b><span style="font-size:.72rem;color:#aaa">'+e(n['Data']||'')+(n['Autor']?' · '+e(sN(n['Autor'])):'')+'</span></div><div style="color:var(--text2);margin-top:2px">'+e(n['Tresc']||'')+'</div>'+(n['Tagi']?'<div style="font-size:.7rem;color:var(--acc);margin-top:1px">'+e(n['Tagi'])+'</div>':'')+'</div>';});}
+else if(tab==='tasks'){h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-size:.72rem;font-weight:700;color:var(--text2)">Zadania ('+lvData.tasks.length+')</span><button class="btn btn-sm" style="font-size:.6rem;background:var(--acc);color:#fff;border-radius:4px;padding:1px 6px;" onclick="addTaskForLead(\''+e(lid)+'\',\''+e(l['Nazwa_Leada']||'')+'\')">+ Zadanie</button></div>';lvData.tasks.forEach(function(t){var dl=DL(t['Termin']);h+='<div style="padding:5px 0;border-bottom:2px solid #e2e5e9;font-size:.72rem;cursor:pointer" onclick="bsH(\'leadV\');openTaskView('+t.rowNumber+')"><div style="display:flex;justify-content:space-between"><b>'+e(t['Rodzaj_Czynnosci']||'')+'</b><span>'+sB(t['Status'])+'</span></div><div style="font-size:.64rem;color:var(--text2)"><span class="dl '+dl.cls+'">'+dl.text+'</span> · '+e(sN(t['Osoba odpowiedzialna']))+'</div></div>';});}
+else if(tab==='emails'){h='<div style="font-size:.72rem;font-weight:700;color:var(--text2);margin-bottom:6px">Emaile ('+lvData.emails.length+')</div>';lvData.emails.forEach(function(m){var dir=(m['Kierunek']||'')==='Wychodzący'?'↑':'↓';h+='<div class="mail-acc" onclick="var b=this.nextElementSibling;b.style.display=b.style.display===\'block\'?\'none\':\'block\'"><span style="font-size:.72rem">'+dir+' <b>'+e(m['Temat']||'')+'</b> <span style="font-size:.6rem;color:#aaa">'+e(m['Data']||'')+'</span></span></div><div class="mail-body">'+e(m['Tresc']||'')+'</div>';});}
+if(!h)h='<div class="text-muted py-3 text-center">Brak</div>';$('lvB').innerHTML=h;}
+function onLvStatusChange(){if(!lvData)return;google.script.run.withSuccessHandler(function(){toast('✓','success');loadCrm();}).changeLeadStatus(lvData.lead.rowNumber,$('lvStatus').value);}
+function openLeadM(ex){var isE=!!ex;$('lmT').textContent=isE?'✏️':'🎯';$('lR').value=isE?ex.rowNumber:'';$('lNz').value=isE?(ex['Nazwa_Leada']||''):'';$('lEm').value=isE?(ex['Email']||''):'';$('lTe').value=isE?(ex['Telefon']||''):'';$('lKa').value=isE?(ex['Kategoria_Leada']||'SKD'):'SKD';$('lSr').value=isE?(ex['Zrodlo']||'Mail'):'Mail';$('lSt').value=isE?(ex['Status']||'Nowy'):'Nowy';$('lPrzyp').value=isE?(ex['Przypisany_Do']||''):'';$('lKw').value=isE?(ex['Kwota_Roszczenia']||''):'';$('lBa').value=isE?(ex['Bank']||''):'';$('lNx').value='';$('lOp').value=isE?(ex['Opis_Sprawy']||''):'';bsS('leadM');}
+function doSaveLead(){var nz=$('lNz').value;if(!nz){toast('Imię!','warning');return;}bsH('leadM');var rn=$('lR').value;if(rn){google.script.run.withSuccessHandler(function(){toast('✏️','success');loadCrm();}).editLead(parseInt(rn),{'Nazwa_Leada':nz,'Email':$('lEm').value,'Telefon':$('lTe').value,'Kategoria_Leada':$('lKa').value,'Zrodlo':$('lSr').value,'Status':$('lSt').value,'Przypisany_Do':$('lPrzyp').value,'Kwota_Roszczenia':$('lKw').value,'Bank':$('lBa').value,'Data_Nastepnego_Kontaktu':$('lNx').value,'Opis_Sprawy':$('lOp').value});}else{google.script.run.withSuccessHandler(function(r){toast('🎯 '+r.id,'success');loadCrm();}).addLead({Nazwa:nz,Email:$('lEm').value,Telefon:$('lTe').value,Kategoria:$('lKa').value,Zrodlo:$('lSr').value,Status:$('lSt').value,Przypisany:$('lPrzyp').value,Kwota:$('lKw').value,Bank:$('lBa').value,DataNastepnego:$('lNx').value,Opis:$('lOp').value,Uwagi:''});}}
+function openConM(lid){$('conLid').value=lid;$('conDt').value=new Date().toISOString().split('T')[0];$('conTr').value='';bsS('conM');}
+function doAddCon(){var lid=$('conLid').value;if(!lid)return;bsH('conM');google.script.run.withSuccessHandler(function(){toast('📞','success');if(lvData)openLV(lvData.lead['ID_Leada']);else loadCrm();}).addContact({LeadId:lid,Data:$('conDt').value,Typ:$('conTyp').value,Tresc:$('conTr').value,Status:'Completed'});}
+function addNoteForClient(klientNazwa){$('nR').value='';$('nLid').value='';$('nTid').value='';$('nTt').value='';$('nTr').value='';$('nTg').value='';$('nmT').textContent='📝 '+klientNazwa;$('bDelN').style.display='none';$('nSp').value='';bsS('noteM');}
+function addNoteForLead(lid){$('nR').value='';$('nLid').value=lid;$('nTid').value='';$('nTt').value='';$('nTr').value='';$('nTg').value='';$('nmT').textContent='📝 Lead '+lid;$('bDelN').style.display='none';bsS('noteM');}
+function addTaskForLead(lid,nazwa){$('aK').value='';$('aT').value='';$('aH').value='';$('aKl').value=nazwa||'';$('aCz').value='';$('aOs').value='';$('aOs2').value='';$('aMi').value='';$('aSp').value='';bsS('addM');}
+function addTaskForCase(caseId,klient){$('aK').value='Termin procesowy';$('aT').value='';$('aH').value='';$('aKl').value=klient||'';$('aCz').value='';$('aOs').value='';$('aOs2').value='';$('aMi').value='';setTimeout(function(){$('aSp').value=caseId;},100);bsS('addM');}
+
+// ═══ CASES ═══
+function loadCases(){
+  google.script.run.withSuccessHandler(function(c){CS=c||[];rCsList();}).getCases();
+  if(!window._cliMap){
+    google.script.run.withSuccessHandler(function(m){window._cliMap=m||{};rCsList();}).getClientContactsMap();
+  }
+}
+function rCsList(){
+  var q=($('csSrch').value||'').toLowerCase(),fr=$('csFRodz').value,fp=$('csFPrawn').value,fs=$('csFStan').value;
+  var el=$('csListArea');
+  if(!CS.length){el.innerHTML='<div class="text-center text-muted py-4">Brak spraw</div>';return;}
+
+  // ── STAT BAR (z CS, nie z f — pokazuje totale) ──
+  var stCnt={toku:0,zakon:0,zawiesz:0};
+  CS.forEach(function(c){var st=(c['Stan']||'').toLowerCase();if(st.indexOf('toku')>=0)stCnt.toku++;else if(st.indexOf('zakon')>=0)stCnt.zakon++;else if(st.indexOf('zawiesz')>=0)stCnt.zawiesz++;});
+  var statBar='<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">';
+  var _sb=function(label,cnt,filterVal,col,bg){
+    var active=fs===filterVal;
+    return '<button onclick="$(' + "'csFStan'" + ').value=\''+(active?'':filterVal)+'\';rCsList();" style="display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;border:1px solid '+col+';background:'+(active?col:'transparent')+';color:'+(active?'#fff':col)+';font-size:.74rem;font-weight:600;cursor:pointer;transition:.15s">'
+      +'<span style="font-size:.88rem;font-weight:800">'+cnt+'</span> '+label+'</button>';
+  };
+  statBar+=_sb('W toku',stCnt.toku,'W toku','var(--grn)','rgba(34,197,94,.1)');
+  statBar+=_sb('Zakończone',stCnt.zakon,'Zakończona','var(--mut)','rgba(100,116,139,.1)');
+  statBar+=_sb('Zawieszone',stCnt.zawiesz,'Zawieszona','var(--orn)','rgba(245,158,11,.1)');
+  if(fs)statBar+='<button onclick="$(' + "'csFStan'" + ').value=\'\';rCsList();" style="padding:4px 10px;border-radius:20px;border:1px solid var(--brd);background:transparent;color:var(--text2);font-size:.7rem;cursor:pointer;">✕ Wyczyść</button>';
+  statBar+='</div>';
+
+  // ── FILTROWANIE ──
+  var f=CS.filter(function(c){
+    if(fr&&(c['Rodzaj']||'')!==fr)return false;
+    if(fp&&(c['Prawnik']||'')!==fp)return false;
+    if(fs&&(c['Stan']||'')!==fs)return false;
+    if(q&&((c['ID_Sprawy']||'')+(c['Klient']||'')+(c['Sygnatura_I']||'')+(c['Sygnatura_II']||'')+(c['Strona_Przeciwna']||'')+(c['ID_Leada']||'')).toLowerCase().indexOf(q)<0)return false;
+    return true;
+  });
+  if(!f.length){el.innerHTML=statBar+'<div class="text-center text-muted py-4">Brak pasujących spraw</div>';return;}
+
+  // ── MAPY (zadania + kontakty) ──
+  var now=new Date();now.setHours(0,0,0,0);
+  var taskMap={},taskCntMap={};
+  A.forEach(function(t){
+    if((t['Status']||'').toLowerCase()==='zrobione')return;
+    var sid=t['ID_Sprawy']||'';if(!sid)return;
+    taskCntMap[sid]=(taskCntMap[sid]||0)+1;
+    var d=new Date(t['Termin']);if(isNaN(d))return;
+    d.setHours(0,0,0,0);
+    if(!taskMap[sid]||d<taskMap[sid].date){taskMap[sid]={date:d,label:t['Rodzaj_Czynnosci']||'',termin:t['Termin']||''};}
+  });
+  var cliMap=window._cliMap||{};
+
+  // ── TABELA ──
+  var h='<table class="t-tbl"><thead><tr><th>Sprawa</th><th>Sygnatura</th><th>Najbliższe zadanie</th><th>Prawnik</th><th>Stan</th></tr></thead><tbody>';
+  f.forEach(function(c){
+    var cid=c['ID_Sprawy']||'';
+    var klientNazwa=(c['Klient']||'').trim();
+    var kontakt=cliMap[klientNazwa]||{};
+
+    // Nearest task
+    var nt=taskMap[cid];
+    var ntHtml='<span style="color:var(--mut);font-size:.76rem">—</span>';
+    if(nt){
+      var days=Math.round((nt.date-now)/864e5);
+      var col=days<0?'var(--red)':(days<=3?'var(--orn)':(days<=7?'var(--acc)':'var(--grn)'));
+      var dlTxt=days<0?Math.abs(days)+'d temu':(days===0?'DZIŚ':'za '+days+'d');
+      ntHtml='<span style="color:'+col+';font-weight:700;font-size:.76rem">'+dlTxt+'</span>'
+        +'<div style="font-size:.68rem;color:var(--text2);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+e(nt.label)+'</div>';
+    }
+    var taskCnt=taskCntMap[cid]||0;
+    if(taskCnt>0)ntHtml+='<div style="font-size:.62rem;color:var(--text2);margin-top:2px">'+taskCnt+' otwart'+(taskCnt===1?'e':'ych')+'</div>';
+
+    // Prawnik
+    var praw=(c['Prawnik']||'').trim();var prawHtml='';
+    if(praw){
+      var ini=praw.split(/[\s.@]+/).filter(function(p){return p.length>0;}).map(function(p){return p[0].toUpperCase();}).join('').substring(0,2);
+      var cols=['#3b6ce7','#dc2626','#16a34a','#d97706','#6366f1','#0d9488'];
+      var ci=0;for(var i=0;i<praw.length;i++)ci+=praw.charCodeAt(i);ci=ci%cols.length;
+      prawHtml='<span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:'+cols[ci]+';color:#fff;font-size:.64rem;font-weight:700;flex-shrink:0" title="'+e(praw)+'">'+ini+'</span>';
+    }
+
+    // Stan
+    var stan=(c['Stan']||'');
+    var stanCol=stan.toLowerCase().indexOf('toku')>=0?'var(--grn)':(stan.toLowerCase().indexOf('zakon')>=0?'var(--mut)':'var(--orn)');
+
+    // Kontakty klienta
+    var kontaktHtml='';
+    if(kontakt.tel)kontaktHtml+='<a href="tel:'+e(kontakt.tel)+'" onclick="event.stopPropagation()" style="color:var(--text2);font-size:.72rem;text-decoration:none;margin-left:6px" title="'+e(kontakt.tel)+'">📞</a>';
+    if(kontakt.email)kontaktHtml+='<a href="mailto:'+e(kontakt.email)+'" onclick="event.stopPropagation()" style="color:var(--text2);font-size:.72rem;text-decoration:none;margin-left:4px" title="'+e(kontakt.email)+'">✉️</a>';
+
+    h+='<tr onclick="openCaseView(\''+e(cid)+'\')" style="cursor:pointer">';
+    h+='<td><div style="display:flex;align-items:center;gap:2px"><b>'+e(c['Klient']||'')+'</b>'+kontaktHtml+'</div>'
+      +'<div style="font-size:.68rem;color:var(--text2)"><span style="color:var(--mut)">vs</span> '+e(c['Strona_Przeciwna']||'—')+'</div>'
+      +'<div style="font-size:.64rem;color:var(--mut)">'+e(cid)+' · '+e(c['Rodzaj']||'')+'</div></td>';
+    h+='<td style="font-size:.8rem;font-weight:700;color:var(--red)">'+e(c['Sygnatura_I']||'—')+'<div style="font-size:.66rem;color:var(--text2);font-weight:400">'+e(c['Sygnatura_II']||'')+'</div></td>';
+    h+='<td>'+ntHtml+'</td>';
+    h+='<td style="text-align:center">'+prawHtml+'</td>';
+    h+='<td><span style="color:'+stanCol+';font-weight:700;font-size:.72rem">●</span> <span style="font-size:.76rem">'+e(stan)+'</span></td>';
+    h+='</tr>';
+  });
+  el.innerHTML=statBar+h+'</tbody></table>';
+}
+function openCaseView(caseId){
+  var cached=CS.find(function(c){return c['ID_Sprawy']===caseId;});if(cached){$('cvT').textContent=caseId+' — '+(cached['Klient']||'')+' vs '+(cached['Strona_Przeciwna']||'');$('cvSub').textContent=(cached['Rodzaj']||'')+' · '+(cached['Stan']||'')+' · '+(cached['Sygnatura_I']||'');$('cvB').innerHTML='<div class="text-center py-2" style="font-size:.7rem;color:var(--mut)">⏳ Ładuję szczegóły...</div>';}else{$('cvT').textContent='⏳';$('cvSub').innerHTML='';$('cvB').innerHTML='⏳';}bsS('caseV');
+  window._cvId=caseId;window._cvCase=null;window._cvTL=null;window._cvKB=null;window._cvFiles=null;window._cvTasks=null;window._cvShipments=null;
+  document.querySelectorAll('.cv-tab').forEach(function(t){t.classList.toggle('active',t.dataset.tab==='metryka');});
+  // Load all data in parallel
+  google.script.run.withSuccessHandler(function(c){
+    if(!c){$('cvB').innerHTML='Nie znaleziono sprawy';return;}
+    window._cvCase=c;
+    $('cvT').textContent=c['ID_Sprawy']+' — '+(c['Klient']||'')+' vs '+(c['Strona_Przeciwna']||'');
+    $('cvSub').textContent=(c['Rodzaj']||'')+' · '+(c['Stan']||'')+' · '+(c['Sygnatura_I']||'');
+    var _kd=c._klientDane||{};
+    var _fHtml='<div class="d-flex gap-2 flex-wrap">';
+    _fHtml+='<button class="btn btn-sm btn-outline-secondary" style="font-size:.68rem;" onclick="bsH(\'caseV\');openEditCaseM(\''+e(caseId)+'\')">✏️ Edytuj</button>';
+    if(c['Link_Folder'])_fHtml+='<a href="'+e(c['Link_Folder'])+'" target="_blank" class="btn btn-sm btn-outline-secondary" style="font-size:.68rem;">📁 Folder</a>';
+    if(_kd['Telefon'])_fHtml+='<a href="tel:'+e(_kd['Telefon'])+'" class="btn btn-sm btn-outline-secondary" style="font-size:.68rem;" title="'+e(_kd['Telefon'])+'">📞 Zadzwoń</a>';
+    if(_kd['Email'])_fHtml+='<a href="mailto:'+e(_kd['Email'])+'?subject='+encodeURIComponent('Dotyczy sprawy '+caseId+' — '+(c['Klient']||''))+'" class="btn btn-sm btn-outline-secondary" style="font-size:.68rem;" title="'+e(_kd['Email'])+'">✉️ Email</a>';
+    _fHtml+='<button class="btn btn-sm btn-outline-secondary" style="font-size:.68rem;" onclick="bsH(\'caseV\');addTaskForCase(\''+e(caseId)+'\',\''+e(c['Klient']||'')+'\')">📋 + Zadanie</button>';
+    _fHtml+='<button class="btn btn-sm btn-outline-secondary" style="font-size:.68rem;" onclick="openNadMForCase(\''+e(caseId)+'\')">📮 + Przesyłka</button>';
+    if(c['ID_Leada'])_fHtml+='<button class="btn btn-sm" style="font-size:.68rem;background:var(--teal);color:#fff;" onclick="bsH(\'caseV\');openLV(\''+e(c['ID_Leada'])+'\')">🎯 Lead: '+e(c['ID_Leada'])+'</button>';
+    _fHtml+='</div>';
+    $('cvF').innerHTML=_fHtml;
+    renderCvTab('metryka');
+  }).getCaseDetails(caseId);
+  google.script.run.withSuccessHandler(function(tl){window._cvTL=tl||[];if(window._cvTab==='timeline')renderCvTab('timeline');}).getCaseTimeline(caseId);
+  google.script.run.withSuccessHandler(function(kb){window._cvKB=kb||[];if(window._cvTab==='pliki')renderCvTab('pliki');}).getKnowledgeBase(caseId);
+  google.script.run.withSuccessHandler(function(f){window._cvFiles=f||{};if(window._cvTab==='pliki')renderCvTab('pliki');}).getCaseFilesFromDrive(caseId);
+  // Tasks for this case from cache
+  window._cvTasks=A.filter(function(t){return t['ID_Sprawy']===caseId;});
+  // Poczta nadawcza
+  google.script.run.withSuccessHandler(function(sh){window._cvShipments=sh||[];if(window._cvTab==='poczta')renderCvTab('poczta');}).getShipments({sprawa:caseId});
+}
+var _cvTab='metryka';
+function setCvTab(tab){_cvTab=tab;document.querySelectorAll('.cv-tab').forEach(function(t){t.classList.toggle('active',t.dataset.tab===tab);});renderCvTab(tab);}
+function renderCvTab(tab){
+  var c=window._cvCase;if(!c){$('cvB').innerHTML='⏳';return;}
+  var caseId=window._cvId;var h='';
+  
+  if(tab==='metryka'){
+    var kd=c._klientDane||{},sd=c._stronaDane||{},pd=c._pelnDane||{},sdd=c._sadDane||{},sdd2=c._sad2Dane||{};
+    var _card=function(color,bg){return 'background:'+bg+';border:1px solid '+color+';border-radius:8px;padding:12px;';};
+    var _lbl=function(txt){return '<div style="font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;color:var(--text2)">'+txt+'</div>';};
+
+    // ── 1. KLIENT | STRONA ──
+    h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">';
+
+    // Klient
+    h+='<div style="'+_card('rgba(59,130,246,.25)','rgba(59,130,246,.06)') +'">';
+    h+=_lbl('👤 Klient');
+    h+='<div style="font-size:.95rem;font-weight:700;cursor:pointer;color:var(--acc);margin-bottom:7px" onclick="bsH(\'caseV\');openClientCard(\''+e(c['Klient']||'')+'\')">'+e(c['Klient']||'—')+'</div>';
+    h+='<div style="font-size:.74rem;color:var(--text2);display:flex;flex-direction:column;gap:4px">';
+    if(kd['Telefon'])h+='<div>📞 <a href="tel:'+e(kd['Telefon'])+'" style="color:inherit;text-decoration:none">'+e(kd['Telefon'])+'</a></div>';
+    if(kd['Email'])h+='<div>✉️ <a href="mailto:'+e(kd['Email'])+'" style="color:inherit;text-decoration:none">'+e(kd['Email'])+'</a></div>';
+    if(kd['Adres'])h+='<div>📍 '+e(kd['Adres'])+'</div>';
+    if(kd['PESEL_NIP'])h+='<div style="color:var(--mut)">🪪 '+e(kd['PESEL_NIP'])+'</div>';
+    h+='</div>';
+    if(kd['Bank']||kd['Kwota_Roszczenia']){
+      h+='<div style="margin-top:8px;padding:6px 8px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:6px;font-size:.7rem;color:var(--text2)">';
+      if(kd['Bank'])h+='<div>🏦 '+e(kd['Bank'])+(kd['Nr_Umowy_Kredytu']?' · '+e(kd['Nr_Umowy_Kredytu']):'')+'</div>';
+      if(kd['Kwota_Roszczenia'])h+='<div>💰 '+e(kd['Kwota_Roszczenia'])+'</div>';
+      h+='</div>';
+    }
+    h+='</div>';
+
+    // Strona
+    h+='<div style="'+_card('rgba(239,68,68,.2)','rgba(239,68,68,.04)')+'">';
+    h+=_lbl('⚔️ Strona przeciwna');
+    h+='<div style="font-size:.95rem;font-weight:700;color:var(--text);margin-bottom:7px">'+e(c['Strona_Przeciwna']||'—')+'</div>';
+    h+='<div style="font-size:.74rem;color:var(--text2);display:flex;flex-direction:column;gap:4px">';
+    if(sd['Typ'])h+='<div>🏢 '+e(sd['Typ'])+'</div>';
+    if(sd['Adres'])h+='<div>📍 '+e(sd['Adres'])+'</div>';
+    if(sd['Email'])h+='<div>✉️ '+e(sd['Email'])+'</div>';
+    if(sd['Telefon'])h+='<div>📞 '+e(sd['Telefon'])+'</div>';
+    if(sd['PESEL_NIP'])h+='<div style="color:var(--mut)">🪪 '+e(sd['PESEL_NIP'])+'</div>';
+    h+='</div></div>';
+    h+='</div>';
+
+    // ── 2. SĄD I | SĄD II ──
+    h+='<div style="display:grid;grid-template-columns:'+(c['Sad_II']?'1fr 1fr':'1fr')+';gap:10px;margin-bottom:10px">';
+    h+='<div style="'+_card('var(--brd)','rgba(255,255,255,.03)')+'">';
+    h+=_lbl('🏛️ Sąd I instancji');
+    h+='<div style="font-size:.86rem;font-weight:600;margin-bottom:3px">'+e(c['Sad_I']||'—')+'</div>';
+    if(sdd['Adres'])h+='<div style="font-size:.7rem;color:var(--text2);margin-bottom:5px">'+e(sdd['Adres'])+'</div>';
+    if(c['Sygnatura_I'])h+='<div style="font-size:.8rem">Sygn.: <b style="color:var(--red)">'+e(c['Sygnatura_I'])+'</b></div>';
+    h+='</div>';
+    if(c['Sad_II']){
+      h+='<div style="'+_card('var(--brd)','rgba(255,255,255,.03)')+'">';
+      h+=_lbl('🏛️ Sąd II instancji');
+      h+='<div style="font-size:.86rem;font-weight:600;margin-bottom:3px">'+e(c['Sad_II'])+'</div>';
+      if(sdd2['Adres'])h+='<div style="font-size:.7rem;color:var(--text2);margin-bottom:5px">'+e(sdd2['Adres'])+'</div>';
+      if(c['Sygnatura_II'])h+='<div style="font-size:.8rem">Sygn.: <b style="color:var(--red)">'+e(c['Sygnatura_II'])+'</b></div>';
+      h+='</div>';
+    }
+    h+='</div>';
+
+    // ── 3. PEŁNOMOCNIK | PRAWNIK ──
+    if(c['Pelnomocnik']||c['Prawnik']){
+      h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">';
+      if(c['Pelnomocnik']){
+        h+='<div style="'+_card('var(--brd)','rgba(255,255,255,.03)')+'">';
+        h+=_lbl('⚖️ Pełnomocnik');
+        h+='<div style="font-size:.84rem;font-weight:600">'+(pd['Tytul']?'<span style="font-weight:400;color:var(--text2)">'+e(pd['Tytul'])+'</span> ':'')+e(c['Pelnomocnik'])+'</div>';
+        if(pd['Email']||pd['Telefon']){
+          h+='<div style="font-size:.7rem;color:var(--text2);margin-top:4px">';
+          if(pd['Email'])h+='✉️ '+e(pd['Email'])+'<br>';
+          if(pd['Telefon'])h+='📞 '+e(pd['Telefon']);
+          h+='</div>';
+        }
+        h+='</div>';
+      }else{h+='<div></div>';}
+      if(c['Prawnik']){
+        h+='<div style="'+_card('var(--brd)','rgba(255,255,255,.03)')+'">';
+        h+=_lbl('👨‍⚖️ Prawnik prowadzący');
+        h+='<div style="display:flex;align-items:center;gap:8px">'+avaHtml(c['Prawnik'],30)+'<div><div style="font-size:.84rem;font-weight:600">'+e(sN(c['Prawnik']))+'</div><div style="font-size:.68rem;color:var(--text2)">'+e(c['Prawnik'])+'</div></div></div>';
+        h+='</div>';
+      }else{h+='<div></div>';}
+      h+='</div>';
+    }
+
+    // ── 4. META BAR ──
+    h+='<div style="display:flex;gap:14px;font-size:.72rem;color:var(--text2);margin-bottom:8px;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--brd)">';
+    h+='<span>📅 <b>'+e(c['Data_Przyjecia']||c['Data_Utworzenia']||'—')+'</b></span>';
+    h+='<span>Rodzaj: <b>'+e(c['Rodzaj']||'—')+'</b></span>';
+    if(c['ID_Leada'])h+='<span>🎯 Lead: <b style="color:var(--teal)">'+e(c['ID_Leada'])+'</b></span>';
+    h+='</div>';
+
+    // ── 5. OPIS ──
+    if(c['Opis'])h+='<div style="margin-bottom:10px;border-left:3px solid var(--acc);padding-left:10px;font-size:.76rem;color:var(--text2)">'+e(c['Opis'])+'</div>';
+
+    // ── 6. SZYBKA NOTATKA ──
+    h+='<div style="display:flex;gap:6px">';
+    h+='<input type="text" id="cvQNote" placeholder="✍️ Szybka notatka do sprawy..." style="flex:1;padding:7px 10px;background:rgba(255,255,255,.04);border:1px solid var(--brd);border-radius:6px;color:var(--text);font-size:.76rem;outline:none;" onkeypress="if(event.key===\'Enter\')addCvQuickNote()">';
+    h+='<button onclick="addCvQuickNote()" class="btn btn-sm" style="background:var(--vio);color:#fff;font-size:.74rem;border-radius:6px;padding:5px 12px;white-space:nowrap">+ Notatka</button>';
+    h+='</div>';
+  }
+  else if(tab==='pliki'){
+    var files=window._cvFiles;var kb=window._cvKB;
+    h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="font-size:.78rem;font-weight:700">📁 Pliki na Drive</span></div>';
+    if(!files||(!files.przychodzace&&!files.wychodzace)){h+='<div style="color:var(--mut);font-size:.76rem">Ładuję pliki... lub brak folderu.</div>';}
+    else{var cats=[{key:'przychodzace',label:'📥 Poczta przychodząca'},{key:'wychodzace',label:'📤 Poczta wychodząca'},{key:'portal',label:'🌐 Portal'},{key:'dowody',label:'📎 Dowody'},{key:'inne',label:'📄 Inne'}];
+    cats.forEach(function(cat){var list=files[cat.key]||[];if(!list.length)return;h+='<div style="font-weight:700;font-size:.72rem;color:var(--text2);margin-top:6px">'+cat.label+' ('+list.length+')</div>';list.forEach(function(f){h+='<div style="padding:2px 0;font-size:.76rem"><a href="'+e(f.link)+'" target="_blank" style="color:var(--acc);text-decoration:none">📄 '+e(f.nazwa)+'</a> <span style="font-size:.68rem;color:#aaa">'+e(f.data)+'</span></div>';});});}
+    // Baza wiedzy
+    h+='<div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:.78rem;font-weight:700">📚 Baza Wiedzy (AI streszczenia)</span><button class="btn btn-sm" style="font-size:.68rem;background:var(--orn);color:#fff;border-radius:4px;padding:2px 8px;" onclick="doScanFiles(\''+e(caseId)+'\')">🔄 Skanuj</button></div>';
+    if(!kb||!kb.length){h+='<div style="color:var(--mut);font-size:.76rem;margin-top:4px">Brak zaindeksowanych plików. Kliknij "🔄 Skanuj".</div>';}
+    else{kb.forEach(function(k){h+='<div style="padding:4px 0;border-bottom:2px solid #e2e5e9;font-size:.76rem"><div style="display:flex;justify-content:space-between"><a href="'+e(k.link||'#')+'" target="_blank" style="font-weight:600;color:var(--acc);text-decoration:none">📄 '+e(k.nazwa)+'</a><span style="font-size:.68rem;color:#aaa">'+e(k.data)+'</span></div><div style="color:var(--text2);font-size:.72rem">'+e((k.streszczenie||'').substring(0,150))+(k.streszczenie&&k.streszczenie.length>150?'...':'')+'</div></div>';});}
+  }
+  else if(tab==='zadania'){
+    var tasks=window._cvTasks||[];
+    var open=tasks.filter(function(t){return(t['Status']||'').toLowerCase()!=='zrobione';});
+    var done=tasks.filter(function(t){return(t['Status']||'').toLowerCase()==='zrobione';});
+    h+='<div style="font-size:.78rem;font-weight:700;margin-bottom:6px">Otwarte ('+open.length+')</div>';
+    if(!open.length)h+='<div class="text-muted" style="font-size:.76rem">Brak</div>';
+    open.forEach(function(t){var dl=DL(t['Termin']);h+='<div style="padding:5px 0;border-bottom:2px solid #e2e5e9;font-size:.78rem;cursor:pointer" onclick="bsH(\'caseV\');openTaskView('+t.rowNumber+')"><div style="display:flex;justify-content:space-between"><b>'+e(t['Rodzaj_Czynnosci']||'')+'</b><span class="dl '+dl.cls+'" style="font-size:.76rem">'+dl.text+'</span></div><div style="font-size:.72rem;color:var(--text2)">'+e(t['Kategoria']||'')+' · '+avaHtml(t['Osoba odpowiedzialna'],18)+' '+e(sN(t['Osoba odpowiedzialna']))+'</div></div>';});
+    if(done.length){h+='<div style="font-size:.72rem;font-weight:700;margin-top:10px;color:var(--mut)">Zrobione ('+done.length+')</div>';done.slice(0,5).forEach(function(t){h+='<div style="padding:3px 0;font-size:.72rem;color:var(--mut);text-decoration:line-through">'+e(t['Rodzaj_Czynnosci']||'')+'</div>';});}
+  }
+  else if(tab==='notatki'){
+    // Notes for this case
+    var notes=[];
+    try{var allN=window._cvTL||[];notes=allN.filter(function(ev){return ev.type==='note';});}catch(e){}
+    h+='<div style="font-size:.78rem;font-weight:700;margin-bottom:6px">Notatki ('+notes.length+')</div>';
+    if(!notes.length)h+='<div class="text-muted" style="font-size:.76rem">Brak notatek</div>';
+    notes.forEach(function(n){h+='<div style="padding:5px 0;border-bottom:2px solid #e2e5e9;font-size:.76rem"><div style="display:flex;justify-content:space-between"><b>'+e(n.title||'')+'</b><span style="font-size:.68rem;color:#aaa">'+e(n.date||'')+'</span></div>'+(n.desc?'<div style="color:var(--text2);font-size:.72rem">'+e(n.desc)+'</div>':'')+'</div>';});
+  }
+  else if(tab==='timeline'){
+    var tl=window._cvTL||[];
+    h+='<div style="font-size:.78rem;font-weight:700;margin-bottom:6px">Historia ('+tl.length+')</div>';
+    if(!tl.length)h+='<div class="text-muted" style="font-size:.76rem">⏳ Ładuję...</div>';
+    tl.forEach(function(ev){
+      var icons={'task':'📋','note':'📝','contact':'📞','email':'📧','log':'📜','postal':'📮'};
+      var icon=icons[ev.type]||'·';
+      var extra='';
+      if(ev.type==='postal'){
+        var stCol=ev.status&&ev.status.toLowerCase().indexOf('doręcz')>=0?'var(--grn)':(ev.status==='Nowa'?'var(--orn)':'var(--acc)');
+        if(ev.status)extra+=' <span style="font-size:.64rem;font-weight:700;color:'+stCol+'">'+e(ev.status)+'</span>';
+        if(ev.link)extra+=' <a href="'+e(ev.link)+'" target="_blank" style="font-size:.64rem;color:var(--acc);text-decoration:none;margin-left:4px">📎 Skan</a>';
+      }
+      if(ev.type==='task'&&ev.status){
+        var tsCol=(ev.status.toLowerCase()==='zrobione')?'var(--grn)':'var(--orn)';
+        extra+=' <span style="font-size:.64rem;color:'+tsCol+'">'+e(ev.status)+'</span>';
+      }
+      h+='<div class="tl-row" style="'+(ev.type==='postal'?'border-left:2px solid var(--orn);padding-left:6px;':'')+(ev.type==='note'?'border-left:2px solid var(--vio);padding-left:6px;':'')+(ev.type==='email'?'border-left:2px solid var(--acc);padding-left:6px;':'')+'padding-bottom:6px;margin-bottom:2px">';
+      h+='<div style="min-width:20px;font-size:.9rem">'+icon+'</div>';
+      h+='<div style="min-width:70px;font-weight:600;color:var(--text2);font-size:.72rem;padding-top:2px">'+e((ev.date||'').substring(0,10))+'</div>';
+      h+='<div style="flex:1;font-size:.76rem"><b>'+e(ev.title||'')+'</b>'+(ev.desc?'<div style="color:var(--text2);font-size:.72rem;margin-top:1px">'+e(ev.desc)+'</div>':'')+extra+'</div>';
+      h+='</div>';
+    });
+  }
+  else if(tab==='poczta'){
+    var ships=window._cvShipments;
+    h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">';
+    h+='<span style="font-size:.78rem;font-weight:700">📮 Korespondencja nadawcza ('+(ships?ships.length:'...')+')</span>';
+    h+='<button class="btn btn-sm" style="font-size:.68rem;background:var(--orn);color:#fff;border-radius:6px;" onclick="openNadMForCase(\''+e(caseId)+'\')">+ Nowa przesyłka</button>';
+    h+='</div>';
+    if(!ships){
+      h+='<div class="text-muted text-center py-3" style="font-size:.76rem">⏳ Ładuję...</div>';
+    }else if(!ships.length){
+      h+='<div class="text-muted text-center py-3" style="font-size:.76rem">Brak wysłanej korespondencji dla tej sprawy.</div>';
+    }else{
+      ships.forEach(function(s){
+        var nr=(s['Nr_Nadania']||'').trim();
+        var ppUrl=nr?'https://śledzenie.poczta-polska.pl/?numer='+encodeURIComponent(nr):'';
+        var st=(s['Status_PP']||'Nowa');
+        var stCol=st.toLowerCase().indexOf('doręcz')>=0?'var(--grn)':(st==='Nowa'?'var(--orn)':'var(--acc)');
+        h+='<div style="padding:9px 0;border-bottom:1px solid var(--brd)">';
+        h+='<div style="display:flex;justify-content:space-between;align-items:start;gap:10px">';
+        h+='<div style="flex:1">';
+        h+='<div style="font-size:.82rem;font-weight:600">'+e(s['Adresat']||'—')+'</div>';
+        h+='<div style="font-size:.72rem;color:var(--text2);margin-top:2px">'+e(s['Rodzaj_Pisma']||'')+(s['Opis']?' · '+e(s['Opis']):'')+'</div>';
+        if(nr)h+='<div style="font-size:.7rem;margin-top:3px">Nr: '+(ppUrl?'<a href="'+ppUrl+'" target="_blank" style="color:var(--acc);text-decoration:none">📦 '+e(nr)+'</a>':e(nr))+'</div>';
+        h+='</div>';
+        h+='<div style="text-align:right;flex-shrink:0">';
+        h+='<div style="font-size:.68rem;color:var(--text2)">'+e(s['Data_Nadania']||'')+'</div>';
+        h+='<div style="font-size:.74rem;font-weight:700;color:'+stCol+';margin-top:2px">'+e(st)+'</div>';
+        if(s['Link_Skan'])h+='<div><a href="'+e(s['Link_Skan'])+'" target="_blank" style="font-size:.66rem;color:var(--acc);text-decoration:none">📎 Skan</a></div>';
+        h+='</div></div></div>';
+      });
+    }
+  }
+  else if(tab==='ai'){
+    h+='<div style="text-align:center;padding:20px 0">';
+    h+='<div style="font-size:.82rem;color:var(--text2);margin-bottom:12px">Analiza AI sprawy '+e(caseId)+'</div>';
+    h+='<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">';
+    h+='<button class="btn btn-sm" style="background:var(--vio);color:#fff;font-size:.76rem;" onclick="doAiSum(\''+e(caseId)+'\')">🤖 Podsumowanie</button>';
+    h+='<button class="btn btn-sm" style="background:#0d9488;color:#fff;font-size:.76rem;" onclick="doAiDeep(\''+e(caseId)+'\')">🕵️ Deep Scan</button>';
+    h+='</div>';
+    h+='<div id="cvAiResult" style="margin-top:12px;text-align:left"></div>';
+    h+='</div>';
+  }
+  $('cvB').innerHTML=h;
+}
+
+function doScanFiles(caseId){toast('🔄 Skanuję pliki...','');google.script.run.withSuccessHandler(function(r){toast('✅ Zeskanowano '+(r.scanned||0)+' plików'+(r.error?' ('+r.error+')':''),'success');openCaseView(caseId);}).scanCaseFiles(caseId);}
+function doAiDeep(caseId){toast('🕵️ Deep Scan — to może potrwać...','');google.script.run.withSuccessHandler(function(r){if(!r||!r.answer){toast('Błąd','warning');return;}
+var el=$('cvAiResult');if(el)el.innerHTML='<div style="white-space:pre-wrap;font-size:.78rem;padding:10px;background:rgba(255,255,255,.04);border-radius:6px;border:1px solid var(--brd);color:var(--text)">'+e(r.answer).replace(/\n/g,'<br>')+'</div>';
+toast('🕵️ Gotowe','success');
+}).aiChat('Zrób szczegółowe podsumowanie sprawy. Na podstawie dokumentów w teczce wymień: kluczowe daty, pisma procesowe, kwoty, sygnatury, aktualny stan postępowania i rekomendowane następne kroki.','case',caseId,true);}
+function doAiSum(caseId){toast('🤖 Analizuję...','');google.script.run.withSuccessHandler(function(r){if(r.error){toast(r.error,'error');return;}var msg='PODSUMOWANIE:\n'+(r.podsumowanie||'')+'\n\nStatus: '+(r.status||'');if(r.ryzyka&&r.ryzyka.length){msg+='\n\nRyzyka:';r.ryzyka.forEach(function(rz){msg+='\n• '+rz;});}if(r.nastepneKroki&&r.nastepneKroki.length){msg+='\n\nKroki:';r.nastepneKroki.forEach(function(k,i){msg+='\n'+(i+1)+'. '+k;});}if(r.pilne)msg+='\n\nPILNE: '+r.pilne;var el=$('cvAiResult');if(el)el.innerHTML='<div style="white-space:pre-wrap;font-size:.78rem;padding:10px;background:rgba(34,197,94,.08);border-radius:6px;border:1px solid rgba(34,197,94,.2);color:var(--text)">'+e(msg)+'</div>';else alert(msg);}).aiCaseSummary(caseId);}
+function addCvQuickNote(){var txt=($('cvQNote')||{}).value||'';if(!txt.trim())return;var caseId=window._cvId;var c=window._cvCase||{};$('cvQNote').value='';toast('📝 Zapisuję...','');google.script.run.withSuccessHandler(function(id){toast('📝 '+id,'success');google.script.run.withSuccessHandler(function(tl){window._cvTL=tl||[];if(_cvTab==='timeline')renderCvTab('timeline');if(_cvTab==='notatki')renderCvTab('notatki');}).getCaseTimeline(caseId);}).addNote({Klient:c['Klient']||'',TaskId:'',Tytul:'Notatka',Tresc:txt,Tagi:'',Sprawa:caseId,LeadId:''});}
+function openNewCaseM(cb){$('csTitle').textContent='⚖️';$('csR').value='';$('csSygn1').value='';$('csSygn2').value='';$('csOpis').value='';$('csData').value=new Date().toISOString().split('T')[0];$('csStan').value='W toku';$('bCase').textContent='🚀';$('bCase').onclick=doSaveCase;loadD4C(cb);bsS('caseM');}
+function loadD4C(cb){google.script.run.withSuccessHandler(function(d){window._d4c=d;fS('csKlient',d.klienci.map(function(k){return k['Nazwa'];}));fS('csStrona',d.strony.map(function(s){return s['Nazwa'];}));fS('csPeln',d.pelnomocnicy.map(function(p){return p['Nazwa'];}),1);fS('csSad1',d.sady.map(function(s){return s['Nazwa'];}),1);fS('csSad2',d.sady.map(function(s){return s['Nazwa'];}),1);if(cb)cb();}).getAllDictionaries();}
+function caseFormPreview(type,nazwa){
+  if(!window._d4c||!nazwa)return;
+  var list=type==='klient'?window._d4c.klienci:window._d4c.strony;
+  var item=(list||[]).find(function(x){return (x['Nazwa']||'').trim()===nazwa.trim();});
+  var elId=type==='klient'?'csKlientPreview':'csStronaPreview';
+  var el=$(elId);if(!el)return;
+  if(!item){el.innerHTML='';$('csPreviewRow').style.display='none';return;}
+  var h='<div style="font-size:.7rem;background:rgba(255,255,255,.04);border:1px solid var(--brd);border-radius:6px;padding:7px 9px;display:flex;flex-direction:column;gap:3px;color:var(--text2)">';
+  if(item['Telefon'])h+='<div>📞 <a href="tel:'+e(item['Telefon'])+'" style="color:inherit;text-decoration:none">'+e(item['Telefon'])+'</a></div>';
+  if(item['Email'])h+='<div>✉️ <a href="mailto:'+e(item['Email'])+'" style="color:inherit;text-decoration:none">'+e(item['Email'])+'</a></div>';
+  if(item['Adres'])h+='<div>📍 '+e(item['Adres'])+'</div>';
+  if(item['PESEL_NIP'])h+='<div style="color:var(--mut)">🪪 '+e(item['PESEL_NIP'])+'</div>';
+  if(item['Bank'])h+='<div>🏦 '+e(item['Bank'])+(item['Nr_Umowy_Kredytu']?' · '+e(item['Nr_Umowy_Kredytu']):'')+'</div>';
+  if(item['Kwota_Roszczenia'])h+='<div>💰 Roszczenie: '+e(item['Kwota_Roszczenia'])+'</div>';
+  if(item['Rodzaj']||item['Typ'])h+='<div style="color:var(--acc);font-weight:600">'+e(item['Rodzaj']||item['Typ']||'')+'</div>';
+  h+='</div>';
+  el.innerHTML=h;
+  $('csPreviewRow').style.display='';
+}
+function fS(id,items,em){var s=$(id);s.innerHTML='';if(em)s.innerHTML='<option value="">—</option>';items.forEach(function(i){if(i)s.innerHTML+='<option>'+e(i)+'</option>';});}
+function doSaveCase(){var kl=$('csKlient').value,st=$('csStrona').value;if(!kl||!st){toast('Klient+Strona!','warning');return;}bsH('caseM');google.script.run.withSuccessHandler(function(r){toast('⚖️ '+r.id,'success');loadCases();}).addCase({Klient:kl,Strona:st,Pelnomocnik:$('csPeln').value,Rodzaj:$('csRodzaj').value,Opis:$('csOpis').value,Sad1:$('csSad1').value,Sygn1:$('csSygn1').value,Sad2:$('csSad2').value,Sygn2:$('csSygn2').value,Prawnik:$('csPrawnik').value,Stan:$('csStan').value,DataPrzyjecia:$('csData').value,LeadId:''});}
+// ═══ 📬 POCZTA ═══
+var pData=[];
+function loadPoczta(){
+  // Load tygodnie dropdown
+  google.script.run.withSuccessHandler(function(weeks){
+    var sel=$('pTyg');var v=sel.value;sel.innerHTML='<option value="">Wszystkie</option>';
+    (weeks||[]).forEach(function(w){sel.innerHTML+='<option value="'+e(w)+'">'+e(w)+'</option>';});
+    if(v)sel.value=v;
+  }).getAnalizaTygodnie();
+  // Populate prawnik filter
+  var psel=$('pKto');if(psel.options.length<=1){psel.innerHTML='<option value="">Czyja sprawa</option>';PRAW.forEach(function(p){psel.innerHTML+='<option value="'+e(p.nazwa)+'">'+e(p.nazwa)+'</option>';});}
+  // Load data
+  var tyg=$('pTyg').value||'';
+  google.script.run.withSuccessHandler(function(items){
+    pData=items||[];rPoczta();
+  }).getAnalizaData(tyg||null);
+}
+function rPoczta(){
+  var fKto=$('pKto').value||'';
+  var f=pData;
+  if(fKto)f=pData.filter(function(p){return(p['KTO']||'').indexOf(fKto)>=0;});
+  function rPri(r){var u=(r||'').toUpperCase();if(u.indexOf('FIZYCZNA')>=0&&u.indexOf('FRANKI')>=0)return 0;if(u.indexOf('FIZYCZNA')>=0)return 1;if(u.indexOf('DORĘCZ')>=0&&u.indexOf('FRANKI')>=0)return 2;if(u.indexOf('DORĘCZ')>=0)return 3;if(u.indexOf('DOKUMENT')>=0&&u.indexOf('FRANKI')>=0)return 4;if(u.indexOf('DOKUMENT')>=0)return 5;return 6;}
+  f=f.slice().sort(function(a,b){return rPri(a['rodzaj'])-rPri(b['rodzaj']);});
+  $('pRaport').style.display='none';$('pList').style.display='';
+  var el=$('pList');
+  if(!f.length){el.innerHTML='<div class="text-center text-muted py-4">Brak wpisów.</div>';return;}
+
+  // Pre-licz liczbę wpisów per rodzaj
+  var rodCnt={};f.forEach(function(p){var r=(p['rodzaj']||'').trim()||'Inne';rodCnt[r]=(rodCnt[r]||0)+1;});
+
+  function _rodIcon_(r){var u=(r||'').toUpperCase();if(u.indexOf('FIZYCZNA')>=0)return'📬';if(u.indexOf('DORĘCZ')>=0)return'📮';if(u.indexOf('DOKUMENT')>=0)return'📄';return'📁';}
+  function _rodColor_(r){var u=(r||'').toUpperCase();if(u.indexOf('FIZYCZNA')>=0)return'#3b82f6';if(u.indexOf('DORĘCZ')>=0)return'#0d9488';if(u.indexOf('DOKUMENT')>=0)return'#8b5cf6';return'#64748b';}
+
+  var THEAD='<table class="t-tbl" style="margin-bottom:0"><thead><tr>'
+    +'<th style="width:30px">LP</th><th>Klient</th><th>Pismo</th>'
+    +'<th style="width:90px">Termin</th><th style="width:80px">Czyja spr.</th>'
+    +'<th style="width:70px">Kat.</th><th>Komentarz</th><th style="width:24px"></th>'
+    +'</tr></thead><tbody>';
+
+  var h='';var lastRodzaj='';var openTable=false;
+  f.forEach(function(p,idx){
+    var rodzaj=(p['rodzaj']||'').trim()||'Inne';
+    if(rodzaj!==lastRodzaj){
+      if(openTable){h+='</tbody></table>';}
+      lastRodzaj=rodzaj;openTable=true;
+      var col=_rodColor_(rodzaj);
+      var cnt=rodCnt[rodzaj]||0;
+      // Nagłówek sekcji — wyraźna karta z kolorowym akcentem
+      h+='<div style="display:flex;align-items:center;gap:10px;margin:'+(h?'24px':'4px')+' 0 0;padding:10px 14px;'
+        +'background:linear-gradient(135deg,rgba(255,255,255,.04),rgba(255,255,255,.02));'
+        +'border-left:4px solid '+col+';border-radius:0 8px 8px 0;border:1px solid var(--brd);border-left:4px solid '+col+';">'
+        +'<span style="font-size:1.2rem">'+_rodIcon_(rodzaj)+'</span>'
+        +'<span style="font-weight:700;font-size:.84rem;flex:1;color:var(--text)">'+e(rodzaj)+'</span>'
+        +'<span style="background:'+col+';color:#fff;font-size:.7rem;padding:2px 10px;border-radius:12px;font-weight:700">'+cnt+'</span>'
+        +'</div>';
+      h+=THEAD;
+    }
+    var przen=p['Przeniesione']==='TRUE';
+    h+='<tr style="'+(przen?'opacity:.4;':'')+'cursor:pointer;" onclick="togPoczDet(\'pd'+idx+'\')">'
+    +'<td><b>'+e(p['LP']||'')+'</b></td>'
+    +'<td><b>'+e(p['Klient']||'')+'</b><div style="font-size:.68rem;color:var(--text2)">'+e(p['Sygn']||'')+'</div></td>'
+    +'<td style="font-size:.8rem">'+e(p['Pismo']||'')+'</td>'
+    +'<td onclick="event.stopPropagation()"><input type="date" class="form-control form-control-sm" style="font-size:.6rem;padding:1px 3px;border-radius:4px;" value="'+e(p['Data pisma']||'')+'" onchange="updPoczta('+p.rowNumber+',\'Data pisma\',this.value)"></td>'
+    +'<td onclick="event.stopPropagation()"><select class="form-select form-select-sm" style="font-size:.6rem;padding:1px 2px;border-radius:4px;" onchange="updPoczta('+p.rowNumber+',\'KTO\',this.value)"><option value="">—</option>';
+    PRAW.forEach(function(pr){h+='<option value="'+e(pr.nazwa)+'"'+((p['KTO']||'')===pr.nazwa?' selected':'')+'>'+e(pr.nazwa.split(' ').pop())+'</option>';});
+    h+='</select></td>'
+    +'<td onclick="event.stopPropagation()"><select class="form-select form-select-sm" style="font-size:.6rem;padding:1px 2px;border-radius:4px;" onchange="updPoczta('+p.rowNumber+',\'Kategoria\',this.value)"><option value="">—</option>'
+    +'<option'+(p['Kategoria']==='Rozprawa'?' selected':'')+'>Rozprawa</option>'
+    +'<option'+(p['Kategoria']==='Procesowy'?' selected':'')+'>Procesowy</option>'
+    +'<option'+(p['Kategoria']==='Nieprocesowy'?' selected':'')+'>Nieprocesowy</option>'
+    +'<option'+(p['Kategoria']==='Oczekujący'?' selected':'')+'>Oczekujący</option>'
+    +'</select></td>'
+    +'<td onclick="event.stopPropagation()"><input type="text" class="form-control form-control-sm" style="font-size:.6rem;padding:1px 3px;border-radius:4px;" value="'+e(p['Komentarz']||'')+'" onblur="updPoczta('+p.rowNumber+',\'Komentarz\',this.value)" placeholder="..."></td>'
+    +'<td onclick="event.stopPropagation()">'+(przen?'<span style="color:var(--grn);font-size:.8rem">✓</span>':'<button class="btn btn-sm btn-outline-secondary" style="font-size:.66rem;padding:0 4px;border-radius:4px;" onclick="przenPoczta('+p.rowNumber+')" title="Utwórz zadanie">→</button>')+'</td>'
+    +'</tr>'
+    +'<tr id="pd'+idx+'" style="display:none"><td colspan="8" style="padding:8px 14px;background:rgba(59,130,246,.04);border-left:3px solid var(--acc)">'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font-size:.7rem">'
+    +'<div><span style="color:var(--text2)">Sygnatura:</span> <b>'+e(p['Sygn']||'—')+'</b></div>'
+    +'<div><span style="color:var(--text2)">Data skan:</span> '+e(p['Data skan']||'—')+'</div>'
+    +'<div><span style="color:var(--text2)">Rodzaj:</span> '+e(p['rodzaj']||'—')+'</div>'
+    +'<div><span style="color:var(--text2)">Link:</span> '+(p['Link drive']?'<a href="'+e(p['Link drive'])+'" target="_blank" style="color:var(--acc)">📎 Otwórz</a>':'—')+'</div>'
+    +'</div>'
+    +(p['Streszczenie']?'<div style="margin-top:5px;font-size:.68rem;color:var(--text2)">Streszczenie: <span style="color:var(--text)">'+e(p['Streszczenie'])+'</span></div>':'')
+    +(p['Działanie']?'<div style="margin-top:4px;font-size:.7rem;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);border-radius:4px;padding:4px 8px;font-weight:600;color:var(--orn)">→ '+e(p['Działanie'])+'</div>':'')
+    +'</td></tr>';
+  });
+  if(openTable)h+='</tbody></table>';
+  el.innerHTML=h;
+}
+function togPoczDet(id){var el=$(id);if(el)el.style.display=el.style.display==='none'?'table-row':'none';}
+function updPoczta(rn,field,val){
+  google.script.run.withSuccessHandler(function(){
+    // Update local data
+    for(var i=0;i<pData.length;i++){if(pData[i].rowNumber===rn){pData[i][field]=val;break;}}
+    toast(field+' → '+val,'success');
+  }).updateAnalizaField(rn,field,val);
+}
+function przenPoczta(rn){
+  google.script.run.withSuccessHandler(function(id){
+    toast('✅ '+id,'success');loadPoczta();
+  }).createTaskFromAnaliza(rn);
+}
+function showRaport(){
+  var tyg=$('pTyg').value;
+  if(!tyg){toast('Wybierz tydzień!','warning');return;}
+  $('pList').style.display='none';$('pRaport').style.display='';$('pRaport').innerHTML='<div class="text-center py-3">⏳ Generuję...</div>';
+  google.script.run.withSuccessHandler(function(r){
+    var h='<div style="border:1px solid var(--brd);border-radius:var(--r);padding:14px"><h5 style="font-size:.9rem;font-weight:800;">📊 Raport — '+e(r.tydzien)+'</h5>';
+    h+='<div style="margin-bottom:6px;text-align:right"><button class="btn btn-sm btn-outline-secondary" style="font-size:.64rem" onclick="$(' + "'pList'" + ').style.display=\'\';$(' + "'pRaport'" + ').style.display=\'none\'">← Wróć</button></div>';
+    var prawnicy=Object.keys(r.prawnicy).sort();
+    prawnicy.forEach(function(kto){
+      var p=r.prawnicy[kto];
+      h+='<div style="background:rgba(255,255,255,.04);border:1px solid var(--brd);border-radius:6px;padding:8px;margin-bottom:10px">';
+      h+='<div style="font-weight:800;font-size:.82rem;margin-bottom:6px">'+e(kto)+' <span style="font-weight:400;color:var(--text2);font-size:.7rem">(LP: '+e(p.lps.join(', '))+')</span></div>';
+      if(p.rozprawy.length){
+        h+='<div style="font-weight:700;font-size:.7rem;color:#1e40af;margin:4px 0 2px">🏛️ Rozprawy</div><table class="t-tbl" style="margin-bottom:6px"><tr><th>LP</th><th>Klient</th><th>Termin</th><th>Sygn</th><th>Komentarz</th></tr>';
+        p.rozprawy.forEach(function(en){h+='<tr><td>'+e(en.lp)+'</td><td>'+e(en.klient)+'</td><td>'+e(en.termin)+'</td><td>'+e(en.sygn)+'</td><td style="font-size:.62rem;color:var(--text2)">'+e(en.komentarz)+'</td></tr>';});h+='</table>';
+      }
+      if(p.procesowe.length){
+        h+='<div style="font-weight:700;font-size:.7rem;color:#9d174d;margin:4px 0 2px">📋 Procesowe</div><table class="t-tbl" style="margin-bottom:6px"><tr><th>LP</th><th>Klient</th><th>Jaki termin</th><th>Sygn</th><th>Komentarz</th></tr>';
+        p.procesowe.forEach(function(en){h+='<tr><td>'+e(en.lp)+'</td><td>'+e(en.klient)+'</td><td>'+e(en.pismo)+'</td><td>'+e(en.sygn)+'</td><td style="font-size:.62rem;color:var(--text2)">'+e(en.komentarz)+'</td></tr>';});h+='</table>';
+      }
+      if(p.nieprocesowe.length){
+        h+='<div style="font-weight:700;font-size:.7rem;color:#9d174d;margin:4px 0 2px">📌 Nieprocesowe</div><table class="t-tbl" style="margin-bottom:6px"><tr><th>LP</th><th>Klient</th><th>Jaki</th><th>Sygn</th><th>Komentarz</th></tr>';
+        p.nieprocesowe.forEach(function(en){h+='<tr><td>'+e(en.lp)+'</td><td>'+e(en.klient)+'</td><td>'+e(en.pismo)+'</td><td>'+e(en.sygn)+'</td><td style="font-size:.62rem;color:var(--text2)">'+e(en.komentarz)+'</td></tr>';});h+='</table>';
+      }
+      if(p.oczekujace.length){
+        h+='<div style="font-weight:700;font-size:.7rem;color:#92400e;margin:4px 0 2px">⏸️ Oczekujące</div><table class="t-tbl" style="margin-bottom:6px"><tr><th>LP</th><th>Klient</th><th>Opis</th><th>Sygn</th><th>Komentarz</th></tr>';
+        p.oczekujace.forEach(function(en){h+='<tr><td>'+e(en.lp)+'</td><td>'+e(en.klient)+'</td><td>'+e(en.pismo)+'</td><td>'+e(en.sygn)+'</td><td style="font-size:.62rem;color:var(--text2)">'+e(en.komentarz)+'</td></tr>';});h+='</table>';
+      }
+      if(p.inne.length){
+        h+='<div style="font-weight:700;font-size:.7rem;color:var(--text2);margin:4px 0 2px">📄 Inne</div><table class="t-tbl" style="margin-bottom:6px"><tr><th>LP</th><th>Klient</th><th>Pismo</th><th>Sygn</th><th>Komentarz</th></tr>';
+        p.inne.forEach(function(en){h+='<tr><td>'+e(en.lp)+'</td><td>'+e(en.klient)+'</td><td>'+e(en.pismo)+'</td><td>'+e(en.sygn)+'</td><td style="font-size:.62rem;color:var(--text2)">'+e(en.komentarz)+'</td></tr>';});h+='</table>';
+      }
+      h+='</div>';
+    });
+    if(r.nieprzypisane.length){
+      h+='<div style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:6px;padding:8px;margin-bottom:10px"><div style="font-weight:800;font-size:.82rem;color:var(--red)">⚠️ Nieprzypisane ('+r.nieprzypisane.length+')</div><table class="t-tbl"><tr><th>LP</th><th>Klient</th><th>Pismo</th><th>Sygn</th></tr>';
+      r.nieprzypisane.forEach(function(en){h+='<tr><td>'+e(en.lp)+'</td><td>'+e(en.klient)+'</td><td>'+e(en.pismo)+'</td><td>'+e(en.sygn)+'</td></tr>';});h+='</table></div>';
+    }
+    // Bulk actions
+    h+='<div style="border-top:1px solid var(--brd);padding-top:10px;margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">'
+    +'<button class="btn btn-sm" style="background:var(--grn);color:#fff;font-size:.72rem;font-weight:600;" onclick="doBulkTasks()">📋 Utwórz zadania z raportu</button>'
+    +'<span style="font-size:.64rem;color:var(--text2)">Utworzy zadania dla wszystkich wpisów z przypisanym prawnikiem i kategorią</span>'
+    +'</div>';
+    h+='</div>';
+    $('pRaport').innerHTML=h;
+  }).getWeeklyReport(tyg);
+}
+function doExport(){
+  var tyg=$('pTyg').value;
+  if(!tyg){toast('Wybierz tydzień!','warning');return;}
+  toast('📥 Generuję...','');
+  google.script.run.withSuccessHandler(function(shName){
+    toast('📥 '+shName+' utworzony!','success');
+  }).exportWeeklyReport(tyg);
+}
+function doBulkTasks(){
+  var tyg=$('pTyg').value;
+  if(!tyg){toast('Wybierz tydzień!','warning');return;}
+  if(!confirm('Utworzyć zadania dla wszystkich przypisanych wpisów z tygodnia '+tyg+'?'))return;
+  toast('📋 Tworzę zadania...','');
+  google.script.run.withSuccessHandler(function(r){
+    toast('✅ Utworzono '+r.created+' zadań (pominięto '+r.skipped+')','success');
+    loadPoczta(); // Odśwież — przeniesione będą wyszarzone
+  }).bulkCreateTasksFromAnaliza(tyg);
+}
+
+// ═══ 📮 KSIĄŻKA NADAWCZA ═══
+var nadData=[];
+function loadNadawcza(){
+  // Populate sprawa dropdowns
+  google.script.run.withSuccessHandler(function(list){
+    ['nadSp','nadSpM'].forEach(function(id){
+      var sel=$(id);if(!sel)return;
+      var v=sel.value;
+      sel.innerHTML=id==='nadSp'?'<option value="">Wszystkie sprawy</option>':'<option value="">Sprawa —</option>';
+      (list||[]).forEach(function(c){sel.innerHTML+='<option value="'+e(c.id)+'">'+e(c.id)+' '+e(c.klient)+'</option>';});
+      sel.value=v;
+    });
+  }).getCasesForDropdown();
+  var sprawa=$('nadSp').value||'';
+  var status=$('nadSt').value||'';
+  var filter=null;
+  if(sprawa||status){filter={};if(sprawa)filter.sprawa=sprawa;if(status)filter.status=status;}
+  google.script.run.withSuccessHandler(function(items){nadData=items||[];rNadawcza();}).getShipments(filter);
+}
+function rNadawcza(){
+  var el=$('nadList');
+  if(!nadData.length){el.innerHTML='<div class="text-center text-muted py-4">Brak przesyłek</div>';return;}
+  var h='<table class="t-tbl"><thead><tr><th>Data</th><th>Sprawa</th><th>Adresat</th><th>Rodzaj</th><th>Nr nadania</th><th>Status</th><th></th></tr></thead><tbody>';
+  nadData.forEach(function(s){
+    var nr=(s['Nr_Nadania']||'').trim();
+    var ppUrl=nr?'https://śledzenie.poczta-polska.pl/?numer='+encodeURIComponent(nr):'';
+    var st=(s['Status_PP']||'Nowa');
+    var stCol=st.toLowerCase().indexOf('doręcz')>=0?'var(--grn)':(st==='Nowa'?'var(--orn)':'var(--acc)');
+    h+='<tr>'
+    +'<td style="font-size:.68rem">'+e(s['Data_Nadania']||'')+'</td>'
+    +'<td style="font-size:.66rem;font-weight:600">'+e(s['ID_Sprawy']||'')+'<div style="font-size:.7rem;color:var(--text2)">'+e(s['Klient']||'')+'</div></td>'
+    +'<td>'+e(s['Adresat']||'')+'</td>'
+    +'<td style="font-size:.66rem">'+e(s['Rodzaj_Pisma']||'')+'<div style="font-size:.7rem;color:var(--text2)">'+e((s['Opis']||'').substring(0,40))+'</div></td>'
+    +'<td style="font-size:.68rem">'+(ppUrl?'<a href="'+ppUrl+'" target="_blank" style="color:var(--acc);text-decoration:none;font-weight:600">'+e(nr)+'</a>':e(nr||'—'))+'</td>'
+    +'<td><select class="form-select form-select-sm" style="font-size:.6rem;padding:1px 2px;border-radius:4px;color:'+stCol+';font-weight:600;" onchange="updNadSt('+s.rowNumber+',this.value)">'
+    +'<option'+(st==='Nowa'?' selected':'')+'>Nowa</option>'
+    +'<option'+(st==='W drodze'?' selected':'')+'>W drodze</option>'
+    +'<option'+(st==='Awizo'?' selected':'')+'>Awizo</option>'
+    +'<option'+(st==='Doręczona'?' selected':'')+'>Doręczona</option>'
+    +'<option'+(st==='Zwrócona'?' selected':'')+'>Zwrócona</option>'
+    +'</select></td>'
+    +'<td>'+(ppUrl?'<a href="'+ppUrl+'" target="_blank" style="font-size:.68rem;text-decoration:none" title="Śledź na PP">🔍</a>':'')+'</td>'
+    +'</tr>';
+  });
+  el.innerHTML=h+'</tbody></table>';
+}
+function openNadMForCase(caseId){bsH('caseV');openNadM();setTimeout(function(){$('nadSpM').value=caseId;var c=CS.find(function(x){return x['ID_Sprawy']===caseId;});if(c&&c['Klient'])$('nadKl').value=c['Klient'];},200);}
+function openNadM(){$('nadDt').value=new Date().toISOString().split('T')[0];$('nadNr').value='';$('nadAdr').value='';$('nadKl').value='';$('nadOpis').value='';$('nadUwagi').value='';bsS('nadM');}
+function doSaveNad(){
+  var adresat=$('nadAdr').value;if(!adresat){toast('Adresat!','warning');return;}
+  bsH('nadM');toast('📮 Zapisuję...','');
+  google.script.run.withSuccessHandler(function(id){toast('📮 '+id,'success');loadNadawcza();}).addShipment({
+    data:$('nadDt').value,nrNadania:$('nadNr').value,idSprawy:$('nadSpM').value,
+    klient:$('nadKl').value,adresat:adresat,rodzaj:$('nadRodz').value,
+    opis:$('nadOpis').value,uwagi:$('nadUwagi').value
+  });
+}
+function updNadSt(rn,val){google.script.run.withSuccessHandler(function(){toast('✓','success');}).updateShipmentStatus(rn,val);}
+function doShipmentPDF(){
+  var sp=$('nadSp').value||'';
+  toast('📄 Generuję PDF...','');
+  google.script.run.withSuccessHandler(function(r){
+    if(r.error){toast(r.error,'warning');return;}
+    window.open(r.link,'_blank');
+    toast('📄 PDF ('+r.count+' przesyłek)','success');
+  }).generateShipmentReportPDF(sp);
+}
+
+// ═══ 📚 SŁOWNIKI ═══
+var dictType='klienci',dictData=[];
+var DICT_CFG={
+  klienci:{sheet:'Klienci_DMS',label:'Klienci',fields:[
+    {name:'Nazwa',label:'Nazwa / Imię i nazwisko *',required:true},
+    {name:'Email',label:'Email'},
+    {name:'Telefon',label:'Telefon'},
+    {name:'Adres',label:'Adres'},
+    {name:'Rodzaj',label:'Rodzaj',type:'select',options:['Osoba fizyczna','Firma','Spółdzielnia','Instytucja']},
+    {name:'PESEL_NIP',label:'PESEL / NIP / KRS'},
+    {name:'Grupa',label:'Grupa klientów',type:'select',options:['Sprawa frankowa','SKD','WIBOR','Obsługa prawna','Cywilne','Karne','Gospodarcze','Inne']},
+    {name:'Status',label:'Status',type:'select',options:['Aktywny','Nieaktywny','Potencjalny','VIP']},
+    {name:'Opiekun',label:'Opiekun sprawy',type:'prawnik'},
+    {name:'Zrodlo',label:'Źródło pozyskania',type:'select',options:['Polecenie','WWW','Facebook','LinkedIn','Inne']},
+    {name:'Tagi',label:'Etykiety (po przecinku)'},
+    {name:'Uwagi',label:'Uwagi',type:'textarea'},
+    {name:'_sep_bank',label:'Dane bankowe (frankowe/SKD)',type:'separator',showIf:['Sprawa frankowa','SKD']},
+    {name:'Bank',label:'Nazwa banku',type:'select',options:['mBank','PKO BP','Santander','BNP Paribas','Millennium','Getin Noble','ING','Raiffeisen','Deutsche Bank','Credit Agricole','BOŚ','Pekao SA','BPH','Nordea','Inne'],showIf:['Sprawa frankowa','SKD']},
+    {name:'Nr_Umowy_Kredytu',label:'Nr umowy kredytowej',showIf:['Sprawa frankowa','SKD']},
+    {name:'Data_Kredytu',label:'Data uruchomienia kredytu',type:'date',showIf:['Sprawa frankowa','SKD']},
+    {name:'Wysokosc_Kredytu_PLN',label:'Wysokość kredytu (PLN)',showIf:['Sprawa frankowa','SKD']},
+    {name:'Wysokosc_Kredytu_CHF',label:'Wysokość kredytu (CHF)',showIf:['Sprawa frankowa','SKD']},
+    {name:'WPS',label:'WPS (Wartość Przedmiotu Sporu)',showIf:['Sprawa frankowa','SKD','WIBOR']},
+    {name:'Kwota_Roszczenia',label:'Kwota roszczenia',showIf:['Sprawa frankowa','SKD','WIBOR']}
+  ],cols:['Nazwa','Telefon','Grupa','Status','Tagi']},
+  strony:{sheet:'Strony_DMS',label:'Strony przeciwne',fields:[
+    {name:'Nazwa',label:'Nazwa *',required:true},
+    {name:'Typ',label:'Typ',type:'select',options:['Bank','Firma','Osoba fizyczna','Instytucja','Komornik','Inne']},
+    {name:'Adres',label:'Adres'},
+    {name:'PESEL_NIP',label:'PESEL / NIP / KRS'},
+    {name:'Telefon',label:'Telefon'},
+    {name:'Email',label:'Email'}
+  ],cols:['Nazwa','Typ','Adres']},
+  sady:{sheet:'Sady_DMS',label:'Sądy',fields:[
+    {name:'Nazwa',label:'Nazwa sądu *',required:true},
+    {name:'Adres',label:'Adres'}
+  ],cols:['Nazwa','Adres']},
+  peln:{sheet:'Pelnomocnicy_DMS',label:'Pełnomocnicy',fields:[
+    {name:'Nazwa',label:'Imię i nazwisko *',required:true},
+    {name:'Tytul',label:'Tytuł',type:'select',options:['adwokat','radca prawny','aplikant adwokacki','aplikant radcowski']},
+    {name:'Email',label:'Email'},
+    {name:'Adres',label:'Adres'},
+    {name:'Telefon',label:'Telefon'}
+  ],cols:['Nazwa','Tytul','Email']}
+};
+function setDict(t){dictType=t;$('dtKl').classList.toggle('active',t==='klienci');$('dtSt').classList.toggle('active',t==='strony');$('dtSd').classList.toggle('active',t==='sady');$('dtPl').classList.toggle('active',t==='peln');loadDict();}
+function loadDict(){
+  var cfg=DICT_CFG[dictType];
+  google.script.run.withSuccessHandler(function(items){
+    dictData=items||[];rDict();
+  })['getDictData'](cfg.sheet);
+  if(dictType==='klienci'&&!window._caseCntMap){
+    google.script.run.withSuccessHandler(function(m){window._caseCntMap=m||{};rDict();}).getCaseCountPerClient();
+  }
+}
+function rDict(){
+  var cfg=DICT_CFG[dictType],el=$('dictList');
+  if(!dictData.length){el.innerHTML='<div class="text-center text-muted py-4">Brak wpisów</div>';return;}
+
+  // ── WIDOK SPECJALNY DLA KLIENTÓW ──
+  if(dictType==='klienci'){
+    var ccm=window._caseCntMap||{};
+    var statGr={};
+    dictData.forEach(function(d){var g=(d['Grupa']||'Inne').trim();statGr[g]=(statGr[g]||0)+1;});
+    // Mini-stats bar
+    var sb='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;font-size:.7rem">';
+    Object.keys(statGr).sort().forEach(function(g){sb+='<span style="padding:2px 8px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--brd);color:var(--text2)">'+e(g)+' <b style="color:var(--text)">'+statGr[g]+'</b></span>';});
+    sb+='<span style="padding:2px 8px;border-radius:12px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.2);color:var(--acc);margin-left:auto">Razem: <b>'+dictData.length+'</b></span>';
+    sb+='</div>';
+
+    var h='<table class="t-tbl"><thead><tr><th>Klient</th><th>Kontakt</th><th>Grupa / Status</th><th style="text-align:center">Sprawy</th><th style="width:40px"></th></tr></thead><tbody>';
+    dictData.forEach(function(d){
+      var nazwa=(d['Nazwa']||'').trim();
+      var cc=ccm[nazwa]||{aktywne:0,total:0};
+      var sc={'Aktywny':'var(--grn)','VIP':'#d97706','Nieaktywny':'var(--mut)','Potencjalny':'var(--acc)'}[d['Status']||'']||'var(--mut)';
+      var tagsHtml='';
+      if(d['Tagi'])(d['Tagi']||'').split(',').forEach(function(t){t=t.trim();if(t)tagsHtml+='<span style="display:inline-block;background:var(--orn);color:#fff;font-size:.58rem;padding:0 4px;border-radius:8px;margin-right:2px">'+e(t)+'</span>';});
+      var cntCol=cc.aktywne>0?'var(--acc)':'var(--mut)';
+
+      h+='<tr style="cursor:pointer" onclick="openClientCard(\''+e(nazwa)+'\')">';
+      h+='<td><div style="font-weight:700;font-size:.85rem">'+e(nazwa)+'</div>'+(d['Adres']?'<div style="font-size:.68rem;color:var(--text2)">📍 '+e(d['Adres'])+'</div>':'')+(tagsHtml?'<div style="margin-top:2px">'+tagsHtml+'</div>':'')+'</td>';
+      h+='<td><div style="display:flex;flex-direction:column;gap:3px;font-size:.75rem">'
+        +(d['Telefon']?'<div><a href="tel:'+e(d['Telefon'])+'" onclick="event.stopPropagation()" style="color:var(--text2);text-decoration:none">📞 '+e(d['Telefon'])+'</a></div>':'')
+        +(d['Email']?'<div><a href="mailto:'+e(d['Email'])+'" onclick="event.stopPropagation()" style="color:var(--text2);text-decoration:none">✉️ '+e(d['Email'])+'</a></div>':'')
+        +'</div></td>';
+      h+='<td><div style="display:flex;align-items:center;gap:4px"><span style="color:'+sc+';font-weight:700;font-size:.8rem">●</span><span style="font-size:.76rem">'+e(d['Status']||'—')+'</span></div>'
+        +'<div style="font-size:.68rem;color:var(--text2);margin-top:2px">'+e(d['Grupa']||'—')+'</div></td>';
+      h+='<td style="text-align:center"><div style="font-size:.9rem;font-weight:800;color:'+cntCol+'">'+cc.aktywne+'</div><div style="font-size:.6rem;color:var(--mut)">/ '+cc.total+' łącznie</div></td>';
+      h+='<td><button class="btn btn-sm btn-outline-secondary" style="font-size:.68rem;padding:0 4px;" onclick="event.stopPropagation();openDictEdit('+d.rowNumber+')">✏️</button></td></tr>';
+    });
+    el.innerHTML=sb+h+'</tbody></table>';
+    return;
+  }
+
+  // ── WIDOK STANDARDOWY (Strony, Sądy, Pełnomocnicy) ──
+  var h='<table class="t-tbl"><thead><tr>';
+  cfg.cols.forEach(function(c){h+='<th>'+e(c)+'</th>';});
+  h+='<th style="width:50px"></th></tr></thead><tbody>';
+  dictData.forEach(function(d){
+    h+='<tr style="cursor:pointer" onclick="openDictEdit('+d.rowNumber+')">';
+    cfg.cols.forEach(function(c,i){
+      var val=d[c]||'';
+      if(c==='Status'&&val){
+        var sc={'Aktywny':'var(--grn)','VIP':'#d97706','Nieaktywny':'var(--mut)'}[val]||'var(--mut)';
+        h+='<td><span style="color:'+sc+';font-weight:700;font-size:.78rem">●</span> '+e(val)+'</td>';
+      }else{
+        h+='<td'+(i===0?' style="font-weight:600"':'')+'>'+e(val)+'</td>';
+      }
+    });
+    h+='<td><button class="btn btn-sm btn-outline-secondary" style="font-size:.68rem;padding:0 3px;" onclick="event.stopPropagation();openDictEdit('+d.rowNumber+')">✏️</button></td></tr>';
+  });
+  el.innerHTML=h+'</tbody></table>';
+}
+var dictEditRn=null;
+function openDictAdd(){dictEditRn=null;renderDictForm(null);bsS('dictM');}
+function openDictEdit(rn){
+  var item=dictData.find(function(d){return d.rowNumber===rn;});
+  if(!item)return;
+  dictEditRn=rn;
+  renderDictForm(item);
+  bsS('dictM');
+}
+function renderDictForm(item){
+  var cfg=DICT_CFG[dictType];
+  var isEdit=!!item;
+  $('dictMT').textContent=(isEdit?'✏️ ':'+ ')+cfg.label;
+  $('dictDel').style.display=isEdit?'':'none';
+  var grupaVal=isEdit?(item['Grupa']||''):'';
+  var h='';
+  cfg.fields.forEach(function(f){
+    if(f.name.indexOf('_sep_')===0){
+      // Separator
+      var show=!f.showIf||f.showIf.indexOf(grupaVal)>=0;
+      h+='<div class="df-cond" data-showif="'+(f.showIf||[]).join(',')+'" style="margin:8px 0 4px;padding:6px 0 2px;border-top:1px solid var(--brd);font-size:.7rem;font-weight:700;color:var(--acc);'+(show?'':'display:none;')+'">'+f.label+'</div>';
+      return;
+    }
+    var val=isEdit?(item[f.name]||''):'';
+    var show=!f.showIf||f.showIf.indexOf(grupaVal)>=0;
+    var wrap='<div class="mb-2 df-cond" data-showif="'+(f.showIf||[]).join(',')+'" style="'+(show?'':'display:none;')+'"><label style="font-size:.68rem;font-weight:600;color:var(--text2)">'+f.label+'</label>';
+    if(f.type==='select'){
+      wrap+='<select class="form-select form-select-sm" id="df_'+f.name+'" style="border-radius:6px;"'+(f.name==='Grupa'?' onchange="toggleBankFields(this.value)"':'')+'><option value="">—</option>';
+      (f.options||[]).forEach(function(o){wrap+='<option'+(val===o?' selected':'')+'>'+e(o)+'</option>';});
+      wrap+='</select>';
+    }else if(f.type==='prawnik'){
+      wrap+='<select class="form-select form-select-sm" id="df_'+f.name+'" style="border-radius:6px;"><option value="">—</option>';
+      PRAW.forEach(function(p){wrap+='<option value="'+e(p.nazwa)+'"'+(val===p.nazwa?' selected':'')+'>'+e(p.nazwa)+'</option>';});
+      wrap+='</select>';
+    }else if(f.type==='textarea'){
+      wrap+='<textarea class="form-control form-control-sm" id="df_'+f.name+'" rows="2" style="border-radius:6px;">'+e(val)+'</textarea>';
+    }else if(f.type==='date'){
+      wrap+='<input type="date" class="form-control form-control-sm" id="df_'+f.name+'" value="'+e(val)+'" style="border-radius:6px;">';
+    }else{
+      wrap+='<input type="text" class="form-control form-control-sm" id="df_'+f.name+'" value="'+e(val)+'" style="border-radius:6px;">';
+    }
+    h+=wrap+'</div>';
+  });
+  // Przycisk "Karta klienta" dla edycji
+  if(isEdit&&dictType==='klienci'){
+    h+='<div style="margin-top:8px;text-align:center"><button class="btn btn-sm" style="background:var(--acc);color:#fff;font-size:.7rem;" onclick="bsH(\'dictM\');openClientCard(\''+e(item['Nazwa']||'')+'\')">📋 Pełna karta klienta</button></div>';
+  }
+  $('dictMB').innerHTML=h;
+}
+function toggleBankFields(grupa){
+  document.querySelectorAll('.df-cond').forEach(function(el){
+    var si=el.dataset.showif;
+    if(!si)return;
+    var arr=si.split(',');
+    el.style.display=arr.indexOf(grupa)>=0?'':'none';
+  });
+}
+
+// ═══ PEŁNA KARTA KLIENTA (MODAL Z TABAMI) ═══
+function openClientCard(nazwa){
+  $('clcT').textContent='⏳ '+nazwa;$('clcB').innerHTML='⏳';bsS('clientCardM');
+  google.script.run.withSuccessHandler(function(data){
+    if(!data||!data.klient){$('clcB').innerHTML='?';return;}
+    var k=data.klient;
+    $('clcT').textContent=k['Nazwa']||nazwa;
+    // Tagi
+    var tagsHtml='';
+    if(k['Tagi']){k['Tagi'].split(',').forEach(function(t){t=t.trim();if(t)tagsHtml+='<span style="display:inline-block;background:var(--orn);color:#fff;font-size:.58rem;padding:1px 6px;border-radius:10px;margin-right:3px;font-weight:600">'+e(t)+'</span>';});}
+    if(k['Status']){var sc={'Aktywny':'var(--grn)','VIP':'#d97706','Nieaktywny':'var(--mut)','Potencjalny':'var(--acc)'}[k['Status']]||'var(--mut)';tagsHtml='<span style="display:inline-block;background:'+sc+';color:#fff;font-size:.58rem;padding:1px 6px;border-radius:10px;margin-right:3px;font-weight:600">'+e(k['Status'])+'</span>'+tagsHtml;}
+    $('clcSub').innerHTML=tagsHtml;
+    // Quick actions footer
+    var _fh='<div class="d-flex gap-2 flex-wrap">';
+    _fh+='<button class="btn btn-sm btn-outline-secondary" style="font-size:.68rem;" onclick="bsH(\'clientCardM\');dictType=\'klienci\';var item=dictData.find(function(d){return d[\'Nazwa\']===window._clcData.klient[\'Nazwa\'];});if(item)openDictEdit(item.rowNumber);">✏️ Edytuj</button>';
+    if(k['Telefon'])_fh+='<a href="tel:'+e(k['Telefon'])+'" class="btn btn-sm btn-outline-secondary" style="font-size:.68rem;" title="'+e(k['Telefon'])+'">📞 Zadzwoń</a>';
+    if(k['Email'])_fh+='<a href="mailto:'+e(k['Email'])+'?subject='+encodeURIComponent('KTZR Kancelaria — '+k['Nazwa'])+'" class="btn btn-sm btn-outline-secondary" style="font-size:.68rem;" title="'+e(k['Email'])+'">✉️ Email</a>';
+    _fh+='<button class="btn btn-sm btn-outline-secondary" style="font-size:.68rem;" onclick="bsH(\'clientCardM\');addTaskForLead(\'\',\''+e(k['Nazwa']||'')+'\')">📋 + Zadanie</button>';
+    _fh+='<button class="btn btn-sm btn-outline-secondary" style="font-size:.68rem;" onclick="bsH(\'clientCardM\');addNoteForClient(\''+e(k['Nazwa']||'')+'\')">📝 + Notatka</button>';
+    _fh+='</div>';
+    $('clcF').innerHTML=_fh;
+    // Store for tab rendering
+    window._clcData=data;window._clcTab='info';
+    renderClientTab('info');
+  }).getClientFullCard(nazwa);
+}
+function setClcTab(tab){window._clcTab=tab;document.querySelectorAll('.clc-tab').forEach(function(t){t.classList.toggle('active',t.dataset.tab===tab);});renderClientTab(tab);}
+function renderClientTab(tab){
+  var data=window._clcData;if(!data)return;
+  var k=data.klient,h='';
+  if(tab==='info'){
+    h='<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:.76rem">';
+    h+='<div><span style="color:var(--text2)">Email:</span> <b>'+e(k['Email']||'—')+'</b></div>';
+    h+='<div><span style="color:var(--text2)">Telefon:</span> <b>'+e(k['Telefon']||'—')+'</b></div>';
+    h+='<div><span style="color:var(--text2)">Adres:</span> '+e(k['Adres']||'—')+'</div>';
+    h+='<div><span style="color:var(--text2)">PESEL/NIP:</span> '+e(k['PESEL_NIP']||'—')+'</div>';
+    h+='<div><span style="color:var(--text2)">Rodzaj:</span> '+e(k['Rodzaj']||'—')+'</div>';
+    h+='<div><span style="color:var(--text2)">Grupa:</span> <b>'+e(k['Grupa']||'—')+'</b></div>';
+    h+='<div><span style="color:var(--text2)">Opiekun:</span> '+e(k['Opiekun']||'—')+'</div>';
+    h+='<div><span style="color:var(--text2)">Źródło:</span> '+e(k['Zrodlo']||'—')+'</div>';
+    h+='</div>';
+    // Bank fields (conditional)
+    var gr=(k['Grupa']||'').toLowerCase();
+    if(gr.indexOf('frank')>=0||gr.indexOf('skd')>=0||gr.indexOf('wibor')>=0){
+      h+='<div style="margin-top:8px;padding:8px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);border-radius:6px;font-size:.74rem">';
+      h+='<div style="font-weight:700;color:#92400e;margin-bottom:4px">🏦 Dane bankowe</div>';
+      h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:3px 12px">';
+      h+='<div><span style="color:var(--text2)">Bank:</span> <b>'+e(k['Bank']||'—')+'</b></div>';
+      h+='<div><span style="color:var(--text2)">Nr umowy:</span> '+e(k['Nr_Umowy_Kredytu']||'—')+'</div>';
+      h+='<div><span style="color:var(--text2)">Kredyt PLN:</span> <b>'+e(k['Wysokosc_Kredytu_PLN']||'—')+'</b></div>';
+      h+='<div><span style="color:var(--text2)">Kredyt CHF:</span> <b>'+e(k['Wysokosc_Kredytu_CHF']||'—')+'</b></div>';
+      h+='<div><span style="color:var(--text2)">Data kredytu:</span> '+e(k['Data_Kredytu']||'—')+'</div>';
+      h+='<div><span style="color:var(--text2)">WPS:</span> <b>'+e(k['WPS']||'—')+'</b></div>';
+      h+='<div><span style="color:var(--text2)">Kwota roszczenia:</span> <b>'+e(k['Kwota_Roszczenia']||'—')+'</b></div>';
+      h+='</div></div>';
+    }
+    if(k['Uwagi'])h+='<div style="margin-top:6px;border-left:2px solid var(--acc);padding-left:8px;font-size:.72rem;color:var(--text2)">'+e(k['Uwagi'])+'</div>';
+  }
+  else if(tab==='sprawy'){
+    if(!data.sprawy.length){h='<div class="text-muted text-center py-3">Brak spraw</div>';}
+    else{data.sprawy.forEach(function(s){
+      h+='<div style="padding:5px 0;border-bottom:2px solid #e2e5e9;font-size:.76rem;cursor:pointer" onclick="bsH(\'clientCardM\');openCaseView(\''+e(s['ID_Sprawy']||'')+'\')"><div style="display:flex;justify-content:space-between"><b>'+e(s['ID_Sprawy']||'')+'</b><span style="font-size:.64rem;color:'+((s['Stan']||'').indexOf('toku')>=0?'var(--grn)':'var(--red)')+'">'+e(s['Stan']||'')+'</span></div><div style="color:var(--text2)">'+e(s['Rodzaj']||'')+' · '+e(s['Sad_I']||'')+' · '+e(s['Sygnatura_I']||'')+'</div></div>';
+    });}
+  }
+  else if(tab==='zadania'){
+    if(!data.zadania.length){h='<div class="text-muted text-center py-3">Brak otwartych zadań</div>';}
+    else{data.zadania.forEach(function(t){
+      var dl=DL(t['Termin']);
+      h+='<div style="padding:4px 0;border-bottom:2px solid #e2e5e9;font-size:.74rem;cursor:pointer" onclick="bsH(\'clientCardM\');openTaskView('+t.rowNumber+')"><div style="display:flex;justify-content:space-between"><b>'+e(t['Rodzaj_Czynnosci']||'')+'</b><span class="dl '+dl.cls+'">'+dl.text+'</span></div><div style="color:var(--text2);font-size:.68rem">'+e(t['Kategoria']||'')+' · '+e(sN(t['Osoba odpowiedzialna']))+'</div></div>';
+    });}
+  }
+  else if(tab==='notatki'){
+    if(!data.notatki.length){h='<div class="text-muted text-center py-3">Brak notatek</div>';}
+    else{data.notatki.forEach(function(n){
+      h+='<div style="padding:4px 0;border-bottom:2px solid #e2e5e9;font-size:.74rem"><div style="display:flex;justify-content:space-between"><b>'+e(n['Tytul']||'')+'</b><span style="font-size:.6rem;color:#aaa">'+e(n['Data']||'')+'</span></div><div style="color:var(--text2)">'+e((n['Tresc']||'').substring(0,100))+'</div></div>';
+    });}
+  }
+  $('clcB').innerHTML=h;
+}
+function doDictSave(){
+  var cfg=DICT_CFG[dictType];
+  var req=cfg.fields.find(function(f){return f.required;});
+  if(req){var v=$('df_'+req.name).value;if(!v){toast(req.label.replace(' *','')+'!','warning');return;}}
+  bsH('dictM');
+  // Collect values (skip separators)
+  var vals={};cfg.fields.forEach(function(f){if(f.name.indexOf('_sep_')===0)return;var el=$('df_'+f.name);if(el)vals[f.name]=el.value||'';});
+  if(dictEditRn){
+    var fields={};cfg.fields.forEach(function(f){if(f.name.indexOf('_sep_')===0)return;var el=$('df_'+f.name);if(el)fields[f.name]=el.value||'';});
+    google.script.run.withSuccessHandler(function(){toast('✏️','success');loadDict();loadCaseDrop();}).editDictEntry(cfg.sheet,dictEditRn,fields);
+  }else{
+    var fn={klienci:'addDictKlient',strony:'addDictStrona',sady:'addDictSad',peln:'addDictPeln'}[dictType];
+    var param;
+    if(dictType==='klienci')param={Nazwa:vals.Nazwa,Email:vals.Email||'',Telefon:vals.Telefon||'',Adres:vals.Adres||'',Rodzaj:vals.Rodzaj||'',PESEL:vals.PESEL_NIP||'',Grupa:vals.Grupa||'',Status:vals.Status||'Aktywny',Opiekun:vals.Opiekun||'',Zrodlo:vals.Zrodlo||'',Bank:vals.Bank||'',Wysokosc_Kredytu_PLN:vals.Wysokosc_Kredytu_PLN||'',Wysokosc_Kredytu_CHF:vals.Wysokosc_Kredytu_CHF||'',Nr_Umowy_Kredytu:vals.Nr_Umowy_Kredytu||'',Data_Kredytu:vals.Data_Kredytu||'',WPS:vals.WPS||'',Kwota_Roszczenia:vals.Kwota_Roszczenia||'',Tagi:vals.Tagi||'',Uwagi:vals.Uwagi||''};
+    else if(dictType==='strony')param={Nazwa:vals.Nazwa,Typ:vals.Typ||'',Adres:vals.Adres||'',PESEL:vals.PESEL_NIP||'',Telefon:vals.Telefon||'',Email:vals.Email||''};
+    else if(dictType==='sady')param={Nazwa:vals.Nazwa,Adres:vals.Adres||''};
+    else param={Nazwa:vals.Nazwa,Tytul:vals.Tytul||'',Email:vals.Email||'',Adres:vals.Adres||'',Telefon:vals.Telefon||''};
+    google.script.run.withSuccessHandler(function(){toast('✅','success');loadDict();loadCaseDrop();
+    })[fn](param);
+  }
+}
+function doDictDel(){
+  if(!dictEditRn||!confirm('Usunąć wpis?'))return;
+  bsH('dictM');
+  var cfg=DICT_CFG[dictType];
+  google.script.run.withSuccessHandler(function(){toast('🗑️','success');loadDict();loadCaseDrop();}).deleteDictEntry(cfg.sheet,dictEditRn);
+}
+
+// ═══ EDIT CASE ═══
+function openEditCaseM(caseId){
+  var c=CS.find(function(x){return x['ID_Sprawy']===caseId;});
+  if(!c)return;
+  loadD4C(function(){
+    $('csTitle').textContent='✏️ '+caseId;
+    $('csR').value=c.rowNumber;
+    $('csKlient').value=c['Klient']||'';
+    $('csStrona').value=c['Strona_Przeciwna']||'';
+    $('csPeln').value=c['Pelnomocnik']||'';
+    $('csRodzaj').value=c['Rodzaj']||'';
+    $('csPrawnik').value=c['Prawnik']||'';
+    $('csSad1').value=c['Sad_I']||'';
+    $('csSygn1').value=c['Sygnatura_I']||'';
+    $('csSad2').value=c['Sad_II']||'';
+    $('csSygn2').value=c['Sygnatura_II']||'';
+    $('csData').value=c['Data_Przyjecia']||'';
+    $('csStan').value=c['Stan']||'W toku';
+    $('csOpis').value=c['Opis']||'';
+    $('bCase').textContent='💾';
+    $('bCase').onclick=function(){doEditCase(c.rowNumber);};
+    caseFormPreview('klient',c['Klient']||'');
+    caseFormPreview('strona',c['Strona_Przeciwna']||'');
+    bsS('caseM');
+  });
+}
+function doEditCase(rn){
+  bsH('caseM');
+  google.script.run.withSuccessHandler(function(){toast('✏️','success');loadCases();}).editCase(rn,{
+    Klient:$('csKlient').value,
+    Strona_Przeciwna:$('csStrona').value,
+    Pelnomocnik:$('csPeln').value,
+    Rodzaj:$('csRodzaj').value,
+    Opis:$('csOpis').value,
+    Sad_I:$('csSad1').value,
+    Sygnatura_I:$('csSygn1').value,
+    Sad_II:$('csSad2').value,
+    Sygnatura_II:$('csSygn2').value,
+    Prawnik:$('csPrawnik').value,
+    Stan:$('csStan').value,
+    Data_Przyjecia:$('csData').value
+  });
+}
+
+function loadLogs(){google.script.run.withSuccessHandler(function(logs){var el=$('logC');if(!logs||!logs.length){el.innerHTML='<div class="text-muted py-3 text-center">Brak</div>';return;}var h='';logs.forEach(function(l){h+='<div class="log-item"><span class="log-time">'+e(l.timestamp)+'</span> · <b>'+e(sN(l.user))+'</b> · '+e(l.taskId)+' · '+e(l.action)+'</div>';});el.innerHTML=h;}).getRecentLogs(30);}
+</script>
+
+<script>
+// ═══ v13 Animated background ═══
+(function(){
+  var c=document.getElementById('bgCanvas');if(!c)return;
+  var ctx=c.getContext('2d');
+  var W,H,particles=[];
+  function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight;}
+  resize();window.addEventListener('resize',resize);
+  for(var i=0;i<50;i++)particles.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.5+.5});
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    for(var i=0;i<particles.length;i++){
+      var p=particles[i];p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
+      ctx.fillStyle='rgba(59,130,246,.4)';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+      for(var j=i+1;j<particles.length;j++){
+        var p2=particles[j],dx=p.x-p2.x,dy=p.y-p2.y,d=Math.sqrt(dx*dx+dy*dy);
+        if(d<120){ctx.strokeStyle='rgba(59,130,246,'+(0.15*(1-d/120))+')';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();}
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+
+</body>
+</html>

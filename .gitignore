@@ -1,0 +1,26 @@
+# Apps Script CLI (clasp) — credentials, NEVER commit
+.clasp.json
+.clasprc.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Local notes / drafts
+*.local.md
+NOTES.md
+TODO.md
+
+# Backup files
+*.bak
+*.orig
+
+# Logs
+*.log

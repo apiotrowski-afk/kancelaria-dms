@@ -1,0 +1,56 @@
+{
+  "timeZone": "Europe/Warsaw",
+  "dependencies": {},
+  "exceptionLogging": "STACKDRIVER",
+  "runtimeVersion": "V8",
+  "webapp": {
+    "executeAs": "USER_ACCESSING",
+    "access": "DOMAIN"
+  },
+  "oauthScopes": [
+    "https://www.googleapis.com/auth/spreadsheets",
+    "https://www.googleapis.com/auth/gmail.addons.execute",
+    "https://www.googleapis.com/auth/gmail.addons.current.message.readonly",
+    "https://www.googleapis.com/auth/script.external_request",
+    "https://www.googleapis.com/auth/script.locale",
+    "https://www.googleapis.com/auth/script.send_mail",
+    "https://mail.google.com/",
+    "https://www.googleapis.com/auth/calendar",
+    "https://www.googleapis.com/auth/userinfo.email",
+    "https://www.googleapis.com/auth/drive"
+  ],
+  "urlFetchWhitelist": [
+    "https://cdn.jsdelivr.net/",
+    "https://calendar.google.com/",
+    "https://script.google.com/",
+    "https://drive.google.com/",
+    "https://generativelanguage.googleapis.com/"
+  ],
+  "addOns": {
+    "common": {
+      "name": "Kancelaria - System Zadań",
+      "logoUrl": "https://cdn-icons-png.flaticon.com/512/3122/3122516.png",
+      "useLocaleFromApp": true,
+      "homepageTrigger": {
+        "runFunction": "onGmailHomepage"
+      },
+      "openLinkUrlPrefixes": [
+        "https://calendar.google.com/",
+        "https://script.google.com/",
+        "https://docs.google.com/",
+        "https://drive.google.com/"
+      ]
+    },
+    "gmail": {
+      "homepageTrigger": {
+        "runFunction": "onGmailHomepage"
+      },
+      "contextualTriggers": [
+        {
+          "unconditional": {},
+          "onTriggerFunction": "onGmailMessageOpen"
+        }
+      ]
+    }
+  }
+}
