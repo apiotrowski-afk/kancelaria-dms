@@ -1,5 +1,9 @@
 # Kancelaria DMS — Apps Script Document Management for Polish Law Firms
 
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+[![Apps Script](https://img.shields.io/badge/Apps_Script-V8-orange.svg)](https://developers.google.com/apps-script)
+[![Gemini](https://img.shields.io/badge/AI-Gemini-purple.svg)](https://ai.google.dev/)
+
 A complete Document Management System for law firms, built on Google Workspace
 (Sheets + Apps Script + Drive + Gmail Add-on). Manages cases, clients,
 deadlines, correspondence, leads (CRM), and Polish Post tracking.
@@ -32,20 +36,31 @@ practice (ktzr.pl).
 2. **Extensions → Apps Script** — paste contents of `Code.gs`, `Index.html`,
    and `appsscript.json` (you'll need to enable manifest editing in
    Project Settings).
-3. **Project Settings → Script Properties** — add:
-   - `GEMINI_API_KEY` — get from https://aistudio.google.com/apikey
+3. **Project Settings → Script Properties** — add the following keys.
+   The code reads these automatically — no further edits needed.
+   - `GEMINI_API_KEY` — get one from https://aistudio.google.com/apikey
    - `CRM_DRIVE_PARENT_ID` — Drive folder ID where lead folders will be created
-4. To wire those properties into the code, change in `Code.gs`:
-   ```js
-   var GEMINI_API_KEY = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
-   var CRM_DRIVE_PARENT_ID = PropertiesService.getScriptProperties().getProperty('CRM_DRIVE_PARENT_ID') || '';
-   ```
-5. **Deploy → New deployment → Web app** (Execute as: User accessing the web app).
-6. First run will create all required sheets automatically.
-7. Populate the `Prawnicy_DMS` sheet with your team's names and emails (the
+   - `DMS_DRIVE_PARENT_ID` — Drive folder ID where case folders will be created
+4. **Deploy → New deployment → Web app** (Execute as: User accessing the web app).
+5. First run will create all required sheets automatically.
+6. Populate the `Prawnicy_DMS` sheet with your team's names and emails (the
    `PRAWNICY` array in code is just a fallback when the sheet is empty).
-8. To use as a Gmail Add-on: **Deploy → Test deployments → Install** —
+7. To use as a Gmail Add-on: **Deploy → Test deployments → Install** —
    the add-on icon appears in Gmail's right sidebar.
+
+## Required OAuth Scopes
+
+This app requests broad scopes — review them in `appsscript.json` before
+deploying. The most extensive ones:
+
+- `mail.google.com/` — full Gmail access (labeling correspondence, threading
+  emails to cases, reading attachments)
+- `drive` — full Drive (creating case folders, uploading documents)
+- `spreadsheets` — full Sheets (the DMS database)
+- `calendar` — full Calendar (deadline reminders)
+
+If your firm requires least-privilege OAuth, you'll need to scope these down
+and disable the corresponding features.
 
 ## Project Structure
 
@@ -78,11 +93,8 @@ my own law practice and reflects Polish legal practice conventions
 
 ## Roadmap
 
-The codebase is feature-complete for my own use. Future direction is moving
-toward a separate project: an external Cloud Run service with proactive AI
-agents (Gemini + scheduled audits + watcher findings). This repository will
-remain as a stable reference implementation of "Workspace-native DMS for a
-small law firm."
+This codebase is feature-complete for my own use. Future development focuses
+on automation tooling around it.
 
 ## Author
 

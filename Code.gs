@@ -8,9 +8,9 @@ var CRM_LEADS="CRM_Leady",CRM_CONTACTS="CRM_Kontakty";
 var CASES_SHEET="Sprawy",DICT_KLIENCI="Klienci_DMS",DICT_SADY="Sady_DMS",DICT_STRONY="Strony_DMS",DICT_PELN="Pelnomocnicy_DMS";
 var MAIL_SHEET="Korespondencja",SUBTASKS_SHEET="Podzadania",TICKETS_SHEET="Tickety";
 var ADMIN_EMAILS=[];
-var CRM_DRIVE_PARENT_ID="";
-var DMS_DRIVE_PARENT_ID="";
-var GEMINI_API_KEY="";
+var CRM_DRIVE_PARENT_ID=PropertiesService.getScriptProperties().getProperty("CRM_DRIVE_PARENT_ID")||"";
+var DMS_DRIVE_PARENT_ID=PropertiesService.getScriptProperties().getProperty("DMS_DRIVE_PARENT_ID")||"";
+var GEMINI_API_KEY=PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY")||"";
 var GEMINI_MODEL="gemini-3-flash-preview";
 
 var PRAWNICY=[
