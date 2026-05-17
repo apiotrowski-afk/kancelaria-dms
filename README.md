@@ -41,13 +41,18 @@ practice (ktzr.pl).
    - `GEMINI_API_KEY` — get one from https://aistudio.google.com/apikey
    - `CRM_DRIVE_PARENT_ID` — Drive folder ID where lead folders will be created
    - `DMS_DRIVE_PARENT_ID` — Drive folder ID where case folders will be created
-4. **Deploy → New deployment → Web app** (Execute as: User accessing the web app).
-5. First run will create all required sheets automatically.
-6. Populate the `Prawnicy_DMS` sheet with your team's names and emails (the
+   - `FIRM_DOMAIN` — Your firm's email domain (e.g. `yourfirm.com`).
+     Used for incoming/outgoing email classification. If left unset,
+     all emails will be classified as "incoming".
+4. **(Optional) External users access** — If non-domain Google accounts need
+   access to the web app, edit the `ALLOWED_EXTERNAL` array near the top of
+   `Code.gs` with their emails. Leave empty for domain-only access.
+5. **Deploy → New deployment → Web app** (Execute as: User accessing the web app).
+6. First run will create all required sheets automatically.
+7. Populate the `Prawnicy_DMS` sheet with your team's names and emails (the
    `PRAWNICY` array in code is just a fallback when the sheet is empty).
-7. To use as a Gmail Add-on: **Deploy → Test deployments → Install** —
+8. To use as a Gmail Add-on: **Deploy → Test deployments → Install** —
    the add-on icon appears in Gmail's right sidebar.
-
 ## Required OAuth Scopes
 
 This app requests broad scopes — review them in `appsscript.json` before

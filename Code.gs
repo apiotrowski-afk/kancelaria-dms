@@ -7,11 +7,11 @@ var BAZA="Baza",LOG_SHEET="Log",NOTES_SHEET="Notatki";
 var CRM_LEADS="CRM_Leady",CRM_CONTACTS="CRM_Kontakty";
 var CASES_SHEET="Sprawy",DICT_KLIENCI="Klienci_DMS",DICT_SADY="Sady_DMS",DICT_STRONY="Strony_DMS",DICT_PELN="Pelnomocnicy_DMS";
 var MAIL_SHEET="Korespondencja",SUBTASKS_SHEET="Podzadania",TICKETS_SHEET="Tickety";
-var ADMIN_EMAILS=[];
 var CRM_DRIVE_PARENT_ID=PropertiesService.getScriptProperties().getProperty("CRM_DRIVE_PARENT_ID")||"";
 var DMS_DRIVE_PARENT_ID=PropertiesService.getScriptProperties().getProperty("DMS_DRIVE_PARENT_ID")||"";
 var GEMINI_API_KEY=PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY")||"";
-var GEMINI_MODEL="gemini-3-flash-preview";
+var FIRM_DOMAIN=PropertiesService.getScriptProperties().getProperty("FIRM_DOMAIN")||"";
+var GEMINI_MODEL="gemini-2.5-flash";
 
 var PRAWNICY=[
   {nazwa:"Adam Piotrowski",email:"a.piotrowski@ktzr.pl"},
@@ -59,7 +59,7 @@ function invalidateCache_(){
 // ============================================================
 // WEB APP + SIDEBAR + MENU
 // ============================================================
-// Emaile spoza @ktzr.pl z dostępem (Google Account wymagany)
+// External Google accounts (outside firm domain) with access
 var ALLOWED_EXTERNAL=[
   'EMAIL_1@GMAIL.COM',
   'EMAIL_2@GMAIL.COM'
@@ -67,14 +67,14 @@ var ALLOWED_EXTERNAL=[
 function doGet(e){
   var user='';try{user=Session.getActiveUser().getEmail().toLowerCase();}catch(x){}
   if(user){
-    var ok=user.endsWith('@ktzr.pl')||ALLOWED_EXTERNAL.some(function(em){return em.toLowerCase()===user;});
+    var ok=FIRM_DOMAIN&&user.endsWith('@'+FIRM_DOMAIN)||ALLOWED_EXTERNAL.some(function(em){return em.toLowerCase()===user;});
     if(!ok)return HtmlService.createHtmlOutput('<div style="font-family:Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;background:#0b1120;color:#fff;gap:12px"><div style="font-size:2.5rem">⚖️</div><h2 style="margin:0">Brak dostępu</h2><p style="color:rgba(255,255,255,.6);font-size:.9rem">Twoje konto ('+user+') nie ma uprawnień.<br>Skontaktuj się z administratorem.</p></div>').setTitle('Brak dostępu');
   }
   return HtmlService.createHtmlOutputFromFile('Index').setTitle('Kancelaria').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL).addMetaTag('viewport','width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no');
 }
 function showSidebar(){SpreadsheetApp.getUi().showSidebar(HtmlService.createHtmlOutputFromFile('Sidebar').setTitle('Kancelaria'));}
 function onOpen(){SpreadsheetApp.getUi().createMenu('⚖️ Kancelaria').addItem('Dashboard','showSidebar').addItem('📧 Skanuj maile','autoScanEmails').addItem('Przypomnienia: zadania','przypTerminyEmail').addItem('Przypomnienia: CRM','przypFollowUpEmail').addToUi();}
-var WEB_APP_URL="https://script.google.com/a/macros/ktzr.pl/s/WKLEJ_SWOJ_URL/exec";
+var WEB_APP_URL="https://script.google.com/macros/s/WKLEJ_SWOJ_URL/exec";
 function getWebAppUrl(){if(WEB_APP_URL&&WEB_APP_URL.indexOf("WKLEJ")<0)return WEB_APP_URL;try{return ScriptApp.getService().getUrl();}catch(e){return"https://script.google.com";}}
 
 // ============================================================
@@ -311,7 +311,7 @@ function aiChat(question,contextType,contextId,deepMode){
     else deepResult='\n🕵️ DEEP: Nie znaleziono plików.\n';}catch(e){deepResult='\n🕵️ DEEP: Błąd — '+e.message+'\n';}
   }
   var stats='';try{var s=getTaskStats();stats='Kancelaria: '+s.total+' zadań, '+s.przeterminowane+' przeterminowanych. ';}catch(e){}try{var ds=getCasesStats();stats+='Spraw: '+ds.aktywne+'.';}catch(e){}
-  var prompt='Jesteś AI asystentem polskiej kancelarii prawnej KTZR (ktzr.pl). Odpowiadaj po polsku, zwięźle.\n\n'+context+knowledgeContext+deepResult+stats+'\n\nPytanie: '+question+'\n\nMax 300 słów. Odwołuj się do dokumentów jeśli istotne.';
+  var prompt='Jesteś AI asystentem polskiej kancelarii prawnej. Odpowiadaj po polsku, zwięźle.\n\n'+context+knowledgeContext+deepResult+stats+'\n\nPytanie: '+question+'\n\nMax 300 słów. Odwołuj się do dokumentów jeśli istotne.';
   try{var r=UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/'+GEMINI_MODEL+':generateContent?key='+GEMINI_API_KEY,{method:"post",contentType:"application/json",payload:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.3,maxOutputTokens:1200}}),muteHttpExceptions:true});
   var j=JSON.parse(r.getContentText());if(j.error)return{answer:"Błąd AI: "+j.error.message};
   if(j.candidates&&j.candidates[0]&&j.candidates[0].content)return{answer:(deepMode?'🕵️ ':'⚡ ')+j.candidates[0].content.parts[0].text};
@@ -427,7 +427,7 @@ function getOrCreateLabel(n){var l=GmailApp.getUserLabelByName(n);if(!l)l=GmailA
 function applyGmailLabel(msg,caseId){try{var t=msg.getThread();getOrCreateLabel("Sprawy/"+caseId).addToThread(t);getOrCreateLabel("Sprawy").addToThread(t);}catch(e){}}
 function extractEmail(s){if(!s)return"";var m=s.match(/<([^>]+)>/);return m?m[1]:s.indexOf("@")>=0?s.trim():"";}
 
-function autoScanEmails(){var props=PropertiesService.getScriptProperties();var ls=props.getProperty("lastMailScan");var after;if(ls)after=new Date(ls);else{after=new Date();after.setDate(after.getDate()-1);}props.setProperty("lastMailScan",new Date().toISOString());var as=Utilities.formatDate(after,Session.getScriptTimeZone(),"yyyy/MM/dd");var threads=GmailApp.search("after:"+as+" -category:promotions -category:social -category:updates",0,50);if(!threads.length)return;var idx=buildMatchIndex();var added=0;for(var t=0;t<threads.length;t++){var msgs=threads[t].getMessages();for(var m=0;m<msgs.length;m++){var msg=msgs[m];if(msg.getDate()<after)continue;var mid=msg.getId();if(isMailDuplicate(mid))continue;var from=msg.getFrom()||"",to=msg.getTo()||"",subj=msg.getSubject()||"",body=(msg.getPlainBody()||"").substring(0,5000);var match=matchEmailToCase(from,to,subj,idx);if(!match.caseId)match=matchEmailWithAI(from,subj,body.substring(0,800),idx.caseIds);if(!match.caseId)continue;var fe=extractEmail(from).toLowerCase();var kier=fe.indexOf("ktzr.pl")>=0?"Wychodzący":"Przychodzący";var r=addMailToCase({Data:Utilities.formatDate(msg.getDate(),Session.getScriptTimeZone(),"yyyy-MM-dd HH:mm"),Od:from,Do:to,Temat:subj,Tresc:body,Sprawa:match.caseId,Kierunek:kier,MessageId:mid,MatchedBy:match.method});if(!r.duplicate){added++;applyGmailLabel(msg,match.caseId);}}}if(added)Logger.log("AutoScan: +"+added);}
+function autoScanEmails(){var props=PropertiesService.getScriptProperties();var ls=props.getProperty("lastMailScan");var after;if(ls)after=new Date(ls);else{after=new Date();after.setDate(after.getDate()-1);}props.setProperty("lastMailScan",new Date().toISOString());var as=Utilities.formatDate(after,Session.getScriptTimeZone(),"yyyy/MM/dd");var threads=GmailApp.search("after:"+as+" -category:promotions -category:social -category:updates",0,50);if(!threads.length)return;var idx=buildMatchIndex();var added=0;for(var t=0;t<threads.length;t++){var msgs=threads[t].getMessages();for(var m=0;m<msgs.length;m++){var msg=msgs[m];if(msg.getDate()<after)continue;var mid=msg.getId();if(isMailDuplicate(mid))continue;var from=msg.getFrom()||"",to=msg.getTo()||"",subj=msg.getSubject()||"",body=(msg.getPlainBody()||"").substring(0,5000);var match=matchEmailToCase(from,to,subj,idx);if(!match.caseId)match=matchEmailWithAI(from,subj,body.substring(0,800),idx.caseIds);if(!match.caseId)continue;var fe=extractEmail(from).toLowerCase();var kier=(FIRM_DOMAIN&&fe.indexOf(FIRM_DOMAIN)>=0)?"Wychodzący":"Przychodzący";var r=addMailToCase({Data:Utilities.formatDate(msg.getDate(),Session.getScriptTimeZone(),"yyyy-MM-dd HH:mm"),Od:from,Do:to,Temat:subj,Tresc:body,Sprawa:match.caseId,Kierunek:kier,MessageId:mid,MatchedBy:match.method});if(!r.duplicate){added++;applyGmailLabel(msg,match.caseId);}}}if(added)Logger.log("AutoScan: +"+added);}
 function buildMatchIndex(){var ss=SpreadsheetApp.getActiveSpreadsheet(),idx={caseIds:[],clientEmails:{},stronyEmails:{},clientNames:{}};var csh=ss.getSheetByName(CASES_SHEET);if(csh){var cd=csh.getDataRange().getDisplayValues(),ch=cd[0];for(var i=1;i<cd.length;i++){var st=(cd[i][ch.indexOf("Stan")]||"").toLowerCase();if(st.indexOf("zakon")>=0)continue;var cid=cd[i][0],kl=cd[i][ch.indexOf("Klient")]||"";idx.caseIds.push({id:cid,klient:kl,strona:cd[i][ch.indexOf("Strona_Przeciwna")]||"",rodzaj:cd[i][ch.indexOf("Rodzaj")]||""});if(kl){var k=kl.toLowerCase().trim();if(!idx.clientNames[k])idx.clientNames[k]=[];idx.clientNames[k].push(cid);}}}var ksh=ss.getSheetByName(DICT_KLIENCI);if(ksh){var kd=ksh.getDataRange().getDisplayValues(),kh=kd[0];for(var i=1;i<kd.length;i++){var em=(kd[i][kh.indexOf("Email")]||"").toLowerCase().trim(),nz=(kd[i][0]||"").toLowerCase().trim();if(em&&nz)idx.clientEmails[em]=nz;}}var ssh=ss.getSheetByName(DICT_STRONY);if(ssh){var sd=ssh.getDataRange().getDisplayValues(),shh=sd[0];for(var i=1;i<sd.length;i++){var em=(sd[i][shh.indexOf("Email")]||"").toLowerCase().trim(),nz=(sd[i][0]||"").toLowerCase().trim();if(em&&nz)idx.stronyEmails[em]=nz;}}return idx;}
 function matchEmailToCase(from,to,subject,idx){var idM=subject.match(/\b(SF|SK|SG|SC|SR|SEU|SP|SD|SX)\d{3,5}\b/i);if(idM){var fid=idM[0].toUpperCase();for(var i=0;i<idx.caseIds.length;i++){if(idx.caseIds[i].id===fid)return{caseId:fid,method:"subject_id"};}}var fe=extractEmail(from).toLowerCase();if(fe&&idx.clientEmails[fe]){var cn=idx.clientEmails[fe];if(idx.clientNames[cn]&&idx.clientNames[cn].length)return{caseId:idx.clientNames[cn][0],method:"client_email"};}if(fe&&idx.stronyEmails[fe]){var sn=idx.stronyEmails[fe];var ss2=SpreadsheetApp.getActiveSpreadsheet(),csh=ss2.getSheetByName(CASES_SHEET);if(csh){var cd=csh.getDataRange().getDisplayValues(),ch=cd[0];for(var i=1;i<cd.length;i++){if((cd[i][ch.indexOf("Stan")]||"").toLowerCase().indexOf("zakon")>=0)continue;if((cd[i][ch.indexOf("Strona_Przeciwna")]||"").toLowerCase().trim()===sn)return{caseId:cd[i][0],method:"strona_email"};}}}var te=extractEmail(to).toLowerCase();if(te&&idx.clientEmails[te]){var cn=idx.clientEmails[te];if(idx.clientNames[cn]&&idx.clientNames[cn].length)return{caseId:idx.clientNames[cn][0],method:"client_to"};}var sl=subject.toLowerCase();for(var n in idx.clientNames){var pts=n.split(/\s+/);for(var p=0;p<pts.length;p++){if(pts[p].length>3&&sl.indexOf(pts[p])>=0)return{caseId:idx.clientNames[n][0],method:"subject_name"};}}return{caseId:null,method:null};}
 function matchEmailWithAI(from,subject,body,cases){if(!cases||!cases.length)return{caseId:null,method:null};var desc=cases.map(function(c){return c.id+": "+c.klient+(c.strona?" vs "+c.strona:"");}).join("\n");var prompt='Dopasuj email do sprawy.\nOd: '+from+'\nTemat: '+subject+'\nTreść: '+body+'\nSPRAWY:\n'+desc+'\nJSON: {"id":"SF0042","pewnosc":"wysoka|średnia"} lub {"id":null}\nTYLKO JSON.';try{var r=UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/'+GEMINI_MODEL+':generateContent?key='+GEMINI_API_KEY,{method:"post",contentType:"application/json",payload:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.05,maxOutputTokens:100}}),muteHttpExceptions:true});var j=JSON.parse(r.getContentText());if(j.candidates&&j.candidates[0]&&j.candidates[0].content){var t=j.candidates[0].content.parts[0].text.replace(/```json\s*/gi,"").replace(/```\s*/g,"").trim();try{var res=JSON.parse(t);if(res.id){for(var i=0;i<cases.length;i++){if(cases[i].id===res.id)return{caseId:res.id,method:"ai"+(res.pewnosc?"_"+res.pewnosc:"")};}}}catch(e){}}}catch(e){}return{caseId:null,method:null};}
