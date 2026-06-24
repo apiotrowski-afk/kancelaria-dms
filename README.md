@@ -107,6 +107,14 @@ Adam Piotrowski — radca prawny, [ktzr.pl](https://ktzr.pl)
 
 Contact: a.piotrowski@ktzr.pl
 
+## Related projects / Ekosystem
+
+Otwarte narzędzia LegalTech (PL):
+- **[legal-cite-pl](https://github.com/apiotrowski-afk/legal-cite-pl)** — MCP: weryfikacja brzmienia przepisu PL/UE ze źródła.
+- **[commercial-legal-pl](https://github.com/apiotrowski-afk/commercial-legal-pl)** — Claude skill: redakcja i analiza umów (PL).
+- **[anon-legal-pl](https://github.com/apiotrowski-afk/anon-legal-pl)** — lokalna anonimizacja akt prawnych (PL).
+- **[kancelaria-dms](https://github.com/apiotrowski-afk/kancelaria-dms)** — *(this project)* DMS/CRM for law firms.
+
 ## License
 
 Apache License 2.0 — see [LICENSE](LICENSE).
