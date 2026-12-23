@@ -112,7 +112,7 @@ Contact: a.piotrowski@ktzr.pl
 Otwarte narzędzia LegalTech (PL):
 - **[legal-cite-pl](https://github.com/apiotrowski-afk/legal-cite-pl)** — MCP: weryfikacja brzmienia przepisu PL/UE ze źródła.
 - **[commercial-legal-pl](https://github.com/apiotrowski-afk/commercial-legal-pl)** — Claude skill: redakcja i analiza umów (PL).
-- **[anon-legal-pl](https://github.com/apiotrowski-afk/anon-legal-pl)** — lokalna anonimizacja akt prawnych (PL).
+- **[anon-legal-pl](https://github.com/apiotrowski-afk/anon-legal-pl)** — lokalna pseudonimizacja akt spraw (PL).
 - **[kancelaria-dms](https://github.com/apiotrowski-afk/kancelaria-dms)** — *(this project)* DMS/CRM for law firms.
 
 ## License
